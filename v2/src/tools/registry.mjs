@@ -31,6 +31,7 @@ import { LspTool } from './lsp.mjs';
 import { ReadMcpResourceTool } from './read-mcp-resource.mjs';
 import { SolanaDataTool } from './solana-data.mjs';
 import { JupiterSwapTool } from './jupiter-swap.mjs';
+import { XaiCapabilitiesTool } from './xai-capabilities.mjs';
 
 const BUILTIN_TOOLS = [
     BashTool,
@@ -60,6 +61,7 @@ const BUILTIN_TOOLS = [
     ReadMcpResourceTool,
     SolanaDataTool,
     JupiterSwapTool,
+    XaiCapabilitiesTool,
 ];
 
 export function createToolRegistry() {

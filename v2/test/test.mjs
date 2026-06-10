@@ -26,6 +26,7 @@ import { loadSettings, SETTINGS_SCHEMA } from '../src/config/settings.mjs';
 import { readEnv, getEnv, listEnvVars, ENV_SCHEMA } from '../src/config/env.mjs';
 import { executeSolanaDataAction, getSolanaDataStatus } from '../src/blockchain/solana-data.mjs';
 import { executeJupiterSwapAction, getJupiterSwapStatus, parseSwapText } from '../src/blockchain/jupiter-swap.mjs';
+import { getXaiStatus } from '../src/xai/capabilities.mjs';
 import { parseArgs } from '../src/config/cli-args.mjs';
 import * as telemetry from '../src/telemetry/index.mjs';
 import { cronStore } from '../src/tools/cron-create.mjs';
@@ -82,7 +83,7 @@ const expectedTools = [
     'WebFetch', 'WebSearch', 'TodoWrite', 'NotebookEdit', 'MultiEdit',
     'LS', 'ToolSearch', 'AskUser', 'EnterWorktree', 'ExitWorktree',
     'Skill', 'SendMessage', 'RemoteTrigger', 'CronCreate', 'CronDelete',
-    'CronList', 'LSP', 'ReadMcpResource', 'SolanaData', 'JupiterSwap',
+    'CronList', 'LSP', 'ReadMcpResource', 'SolanaData', 'JupiterSwap', 'XaiCapabilities',
 ];
 const toolNames = toolList.map(t => t.name);
 for (const name of expectedTools) {
@@ -165,6 +166,10 @@ assertIncludes(solanaToolResult, '"ok": true', 'SolanaData status returns ok env
 // JupiterSwap status works offline
 const jupiterToolResult = await registry.call('JupiterSwap', { action: 'status' });
 assertIncludes(jupiterToolResult, '"ok": true', 'JupiterSwap status returns ok envelope');
+
+// XaiCapabilities status works offline
+const xaiToolResult = await registry.call('XaiCapabilities', { action: 'status' });
+assertIncludes(xaiToolResult, '"ok": true', 'XaiCapabilities status returns ok envelope');
 
 // WebFetch validation
 const fetchValidation = await registry.call('WebFetch', { url: 'not-a-url' });
@@ -668,7 +673,7 @@ const expectedCommands = [
     '/login', '/logout', '/status', '/config', '/memory', '/forget',
     '/effort', '/think', '/plan', '/vim', '/terminal-setup', '/mcp',
     '/permissions', '/hooks', '/agents', '/skills', '/schedule',
-    '/extra-usage', '/undo', '/diff', '/listen', '/perps', '/solana', '/swap', '/commit', '/pr', '/release',
+    '/extra-usage', '/undo', '/diff', '/listen', '/perps', '/solana', '/swap', '/xai', '/voice', '/commit', '/pr', '/release',
 ];
 for (const cmd of expectedCommands) {
     assert(COMMANDS[cmd] !== undefined, `Command ${cmd} exists`);
@@ -773,6 +778,14 @@ const swapResult = COMMANDS['/swap'].handler('swap 1 SOL to USDC', cmdState);
 assertIncludes(swapResult, 'Jupiter swap', 'Swap command shows Jupiter swap status');
 assertIncludes(swapResult, '"inputSymbol": "SOL"', 'Swap command parses local swap text');
 
+// /xai
+const xaiResult = COMMANDS['/xai'].handler('', cmdState);
+assertIncludes(xaiResult, 'xAI capabilities', 'xAI command shows capabilities');
+
+// /voice
+const voiceResult = COMMANDS['/voice'].handler('', cmdState);
+assertIncludes(voiceResult, 'xAI voice', 'Voice command shows xAI voice status');
+
 // /pr
 const prResult = COMMANDS['/pr'].handler('', cmdState);
 assertIncludes(prResult, 'gh', 'PR mentions gh CLI');
@@ -849,6 +862,9 @@ const envList = listEnvVars();
 assert(envList.length >= 35, `Listed >= 35 env vars`);
 assert(envList[0].key !== undefined, 'Env var has key');
 assert(envList[0].description !== undefined, 'Env var has description');
+assert(ENV_SCHEMA.XAI_IMAGE_MODEL !== undefined, 'Has XAI_IMAGE_MODEL');
+assert(ENV_SCHEMA.XAI_VIDEO_MODEL !== undefined, 'Has XAI_VIDEO_MODEL');
+assert(ENV_SCHEMA.XAI_VOICE_MODEL !== undefined, 'Has XAI_VOICE_MODEL');
 assert(ENV_SCHEMA.HELIUS_API_KEY !== undefined, 'Has HELIUS_API_KEY');
 assert(ENV_SCHEMA.HELIUS_RPC_URL !== undefined, 'Has HELIUS_RPC_URL');
 assert(ENV_SCHEMA.BIRDEYE_API_KEY !== undefined, 'Has BIRDEYE_API_KEY');
@@ -916,6 +932,23 @@ const customMintParse = await executeJupiterSwapAction({
 }, { JUPITER_DEFAULT_SLIPPAGE_BPS: '50' });
 assertEqual(customMintParse.ok, true, 'Custom mint parse returns envelope');
 assertEqual(customMintParse.data.ok, false, 'Custom mint with human amount is rejected without rawAmount');
+
+// ---------- xAI Capabilities Tests ----------
+
+section('xAI Capabilities');
+
+const xaiStatus = getXaiStatus({
+    XAI_API_KEY: 'secret-xai',
+    XAI_IMAGE_MODEL: 'grok-imagine-image-quality',
+    XAI_VIDEO_MODEL: 'grok-imagine-video',
+    XAI_VOICE_MODEL: 'grok-voice-latest',
+});
+assert(xaiStatus.configured, 'xAI configured from API key');
+assertEqual(xaiStatus.models.image, 'grok-imagine-image-quality', 'xAI image model set');
+assertEqual(xaiStatus.models.video, 'grok-imagine-video', 'xAI video model set');
+assertEqual(xaiStatus.models.voice, 'grok-voice-latest', 'xAI voice model set');
+assertEqual(xaiStatus.safety.apiKeyStored, false, 'xAI API key is not stored');
+assertEqual(xaiStatus.safety.browserVoiceRequiresEphemeralToken, true, 'Voice browser clients require ephemeral token');
 
 // ---------- CLI Args Tests ----------
 

@@ -36,6 +36,10 @@ Open Clawd prefers these environment variables:
 | Variable | Purpose |
 | --- | --- |
 | `XAI_API_KEY` | xAI Grok API key. `GROK_API_KEY` is also accepted. |
+| `XAI_IMAGE_MODEL` | xAI image model. Defaults to `grok-imagine-image-quality`. |
+| `XAI_VIDEO_MODEL` | xAI video model. Defaults to `grok-imagine-video`. |
+| `XAI_VOICE_MODEL` | xAI realtime voice model. Defaults to `grok-voice-latest`. |
+| `XAI_TTS_VOICE` | Default xAI text-to-speech voice id. Defaults to `eve`. |
 | `OPENROUTER_API_KEY` | OpenRouter key for `openrouter/*` models. |
 | `SOLANA_RPC_URL` | Solana RPC endpoint. Defaults to public mainnet RPC. |
 | `HELIUS_API_KEY` | Helius key for Solana RPC and DAS methods. |
@@ -111,6 +115,29 @@ jup sign --tx <base64-transaction>
 
 Natural-language parsing runs locally for simple requests such as `swap 1 SOL to USDC`. When `useAi=true` and `XAI_API_KEY` is set, xAI is used only to convert the phrase into explicit swap fields before previewing.
 
+## xAI Capabilities
+
+Open Clawd includes `XaiCapabilities` plus `/xai` and `/voice` for xAI search, media, and voice workflows:
+
+```text
+/xai
+/voice
+XaiCapabilities action=webSearch prompt="latest xAI API news" enableImageSearch=true
+XaiCapabilities action=xSearch prompt="what are people saying about Solana?" allowedXHandles=elonmusk
+XaiCapabilities action=imageGenerate prompt="a Solana trading terminal in neon" aspectRatio=16:9
+XaiCapabilities action=imageEdit prompt="make this a pencil sketch" imageUrl=<url>
+XaiCapabilities action=videoGenerate prompt="a rocket launching from Mars" duration=10
+XaiCapabilities action=imageToVideo prompt="animate this scene" imageUrl=<url> duration=6
+XaiCapabilities action=videoEdit prompt="add sunglasses" videoUrl=<mp4-url>
+XaiCapabilities action=videoExtend prompt="continue the pan" videoUrl=<mp4-url> duration=5
+XaiCapabilities action=videoStatus requestId=<request_id>
+XaiCapabilities action=voiceEphemeralToken seconds=300
+XaiCapabilities action=tts text="Hello from Open Clawd" outputPath=voice.mp3
+XaiCapabilities action=stt url=<audio-url>
+```
+
+Voice browser and mobile clients must use ephemeral tokens from `voiceEphemeralToken`; do not put `XAI_API_KEY` in client-side code. Video actions return a `request_id`; poll with `videoStatus`.
+
 ## Perps Command
 
 `/perps` shows the current Solana/Phoenix configuration, read-only data tool examples, and paper-trading prompt templates.
@@ -159,6 +186,8 @@ Important commands:
 | `/perps` | Show Solana perps configuration and paper prompts. |
 | `/solana` | Show Helius, Birdeye, Phoenix, and wallet data capabilities. |
 | `/swap` | Show Jupiter quote/build workflow and parse natural-language swaps. |
+| `/xai` | Show xAI search, image, video, and voice capabilities. |
+| `/voice` | Show xAI voice, ephemeral token, TTS, and STT workflow. |
 | `/tools` | List tools. |
 | `/permissions` | Show permission mode. |
 | `/agents` | List agents. |

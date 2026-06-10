@@ -29,6 +29,9 @@ Fast mode: `grok-4.20-non-reasoning`.
 
 | Setting | Env var | Default |
 | --- | --- | --- |
+| xAI image model | `XAI_IMAGE_MODEL` | `grok-imagine-image-quality` |
+| xAI video model | `XAI_VIDEO_MODEL` | `grok-imagine-video` |
+| xAI voice model | `XAI_VOICE_MODEL` | `grok-voice-latest` |
 | Mode | `OPEN_CLAWD_PERPS_MODE` | `paper` |
 | Solana RPC | `SOLANA_RPC_URL` | `https://api.mainnet-beta.solana.com` |
 | Helius API | `HELIUS_API_KEY` | unset |
@@ -69,12 +72,35 @@ JupiterSwap action=build inputSymbol=SOL outputSymbol=USDC amount=1 userPublicKe
 
 The tool never signs or broadcasts. Review the quote and unsigned transaction before signing externally with `jup sign --tx <base64-transaction>`. Set `useAi=true` to use `XAI_API_KEY` as a fallback parser for natural-language swap requests.
 
+## xAI Capabilities Tool
+
+`XaiCapabilities` exposes xAI Web Search, X Search, image generation/editing, video generation/editing/extension, image-to-video, voice ephemeral tokens, TTS, and STT.
+
+```text
+/xai
+/voice
+XaiCapabilities action=webSearch prompt="latest xAI API news" enableImageSearch=true
+XaiCapabilities action=xSearch prompt="what are people saying about Solana?"
+XaiCapabilities action=imageGenerate prompt="a Solana trading terminal in neon" aspectRatio=16:9
+XaiCapabilities action=imageEdit prompt="make this a pencil sketch" imageUrl=<url>
+XaiCapabilities action=videoGenerate prompt="a rocket launching from Mars" duration=10
+XaiCapabilities action=imageToVideo prompt="animate this scene" imageUrl=<url> duration=6
+XaiCapabilities action=videoEdit prompt="add sunglasses" videoUrl=<mp4-url>
+XaiCapabilities action=videoExtend prompt="continue the pan" videoUrl=<mp4-url> duration=5
+XaiCapabilities action=voiceEphemeralToken seconds=300
+XaiCapabilities action=tts text="Hello from Open Clawd" outputPath=voice.mp3
+XaiCapabilities action=stt url=<audio-url>
+```
+
+The tool reads `XAI_API_KEY` or `GROK_API_KEY` from env and never stores it. Browser/mobile voice clients should use `voiceEphemeralToken` instead of direct API-key authentication.
+
 ## Architecture
 
 ```text
 v2/src/
 ├── blockchain/              # Read-only Helius, Birdeye, and Phoenix integration
 ├── core/
+├── xai/                     # xAI search, image, video, and voice integration
 │   ├── agent-loop.mjs       # Async generator agent loop
 │   ├── streaming.mjs        # SSE handler for Anthropic compatibility
 │   ├── context-manager.mjs  # Token tracking and compaction

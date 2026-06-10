@@ -11,6 +11,7 @@ import { PromptCache } from '../core/cache.mjs';
 import { readEnv, listEnvVars } from '../config/env.mjs';
 import { getSolanaDataStatus } from '../blockchain/solana-data.mjs';
 import { getJupiterSwapStatus, parseSwapText } from '../blockchain/jupiter-swap.mjs';
+import { getXaiStatus } from '../xai/capabilities.mjs';
 import * as telemetry from '../telemetry/index.mjs';
 import fs from 'fs';
 import path from 'path';
@@ -102,6 +103,9 @@ export const COMMANDS = {
             const checks = [];
             checks.push(`Node.js: ${process.version}`);
             checks.push(`XAI_API_KEY: ${process.env.XAI_API_KEY || process.env.GROK_API_KEY ? 'set' : 'NOT SET'}`);
+            checks.push(`XAI_IMAGE_MODEL: ${process.env.XAI_IMAGE_MODEL || 'grok-imagine-image-quality'}`);
+            checks.push(`XAI_VIDEO_MODEL: ${process.env.XAI_VIDEO_MODEL || 'grok-imagine-video'}`);
+            checks.push(`XAI_VOICE_MODEL: ${process.env.XAI_VOICE_MODEL || 'grok-voice-latest'}`);
             checks.push(`OPENROUTER_API_KEY: ${process.env.OPENROUTER_API_KEY ? 'set' : 'not set'}`);
             checks.push(`SOLANA_RPC_URL: ${process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com'}`);
             checks.push(`HELIUS_API_KEY: ${process.env.HELIUS_API_KEY ? 'set' : 'not set'}`);
@@ -376,6 +380,55 @@ export const COMMANDS = {
             lines.push('');
             lines.push('Execution boundary: returns quotes and unsigned transactions only. Review then sign outside Open Clawd with `jup sign --tx <base64-transaction>`.');
             return lines.join('\n');
+        },
+    },
+
+    '/xai': {
+        description: 'Show xAI search, image, video, and voice capabilities',
+        handler(args, state) {
+            const status = getXaiStatus();
+            return [
+                'xAI capabilities:',
+                `  API key: ${status.configured ? 'configured' : 'not configured'}`,
+                `  Base URL: ${status.baseUrl}`,
+                `  Text model: ${status.models.text}`,
+                `  Image model: ${status.models.image}`,
+                `  Video model: ${status.models.video}`,
+                `  Voice model: ${status.models.voice}`,
+                `  TTS: voice=${status.models.ttsVoice}, language=${status.models.ttsLanguage}`,
+                '',
+                'Tool examples:',
+                '  XaiCapabilities action=webSearch prompt="latest xAI API news" enableImageSearch=true',
+                '  XaiCapabilities action=xSearch prompt="what are people saying about Solana?" allowedXHandles=elonmusk',
+                '  XaiCapabilities action=imageGenerate prompt="a Solana trading terminal in neon" aspectRatio=16:9',
+                '  XaiCapabilities action=imageEdit prompt="make this a pencil sketch" imageUrl=<url>',
+                '  XaiCapabilities action=videoGenerate prompt="a rocket launching from Mars" duration=10',
+                '  XaiCapabilities action=imageToVideo prompt="animate this scene" imageUrl=<url> duration=6',
+                '  XaiCapabilities action=videoEdit prompt="add sunglasses" videoUrl=<mp4-url>',
+                '  XaiCapabilities action=videoExtend prompt="continue the pan" videoUrl=<mp4-url> duration=5',
+                '  XaiCapabilities action=videoStatus requestId=<request_id>',
+            ].join('\n');
+        },
+    },
+
+    '/voice': {
+        description: 'Show xAI voice, ephemeral token, TTS, and STT workflow',
+        handler(args, state) {
+            const status = getXaiStatus();
+            return [
+                'xAI voice:',
+                `  API key: ${status.configured ? 'configured' : 'not configured'}`,
+                `  Realtime model: ${status.models.voice}`,
+                `  Default TTS voice/language: ${status.models.ttsVoice}/${status.models.ttsLanguage}`,
+                '',
+                'Tool examples:',
+                '  XaiCapabilities action=voiceEphemeralToken seconds=300',
+                '  XaiCapabilities action=tts text="Hello from Open Clawd" outputPath=voice.mp3',
+                '  XaiCapabilities action=tts text="Hello world" withTimestamps=true',
+                '  XaiCapabilities action=stt url=<audio-url>',
+                '',
+                'Browser/mobile clients should use ephemeral tokens, never XAI_API_KEY directly.',
+            ].join('\n');
         },
     },
 
