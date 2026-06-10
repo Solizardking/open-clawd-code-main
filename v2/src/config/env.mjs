@@ -29,7 +29,15 @@ export const ENV_SCHEMA = {
 
     // Blockchain and perps
     SOLANA_RPC_URL: { type: 'string', default: 'https://api.mainnet-beta.solana.com', description: 'Solana RPC endpoint' },
+    HELIUS_API_KEY: { type: 'string', description: 'Helius API key for Solana RPC and DAS APIs' },
+    HELIUS_RPC_URL: { type: 'string', description: 'Helius Solana RPC URL, usually https://mainnet.helius-rpc.com/?api-key=...' },
+    BIRDEYE_API_KEY: { type: 'string', description: 'Birdeye API key for Solana token, trending, search, and wallet data' },
+    BIRDEYE_BASE_URL: { type: 'string', default: 'https://public-api.birdeye.so', description: 'Birdeye API base URL' },
+    BIRDEYE_CHAIN: { type: 'string', default: 'solana', description: 'Birdeye x-chain header value' },
     PHOENIX_API_URL: { type: 'string', default: 'https://perp-api.phoenix.trade', description: 'Phoenix perps API endpoint' },
+    PHOENIX_WS_URL: { type: 'string', default: 'wss://perp-api.phoenix.trade/v1/ws', description: 'Phoenix perps WebSocket endpoint' },
+    SOLANA_WALLET_ADDRESS: { type: 'string', description: 'Read-only wallet address for portfolio and trader-state lookups' },
+    OPEN_CLAWD_WALLET_ADDRESS: { type: 'string', description: 'Alias for SOLANA_WALLET_ADDRESS' },
     SOLANA_PRIVATE_KEY: { type: 'string', description: 'Optional local Solana private key for wallet-enabled tools' },
     OPEN_CLAWD_PERPS_MODE: { type: 'string', default: 'paper', description: 'Perps mode: paper or live' },
 

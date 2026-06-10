@@ -31,15 +31,33 @@ Fast mode: `grok-4.20-non-reasoning`.
 | --- | --- | --- |
 | Mode | `OPEN_CLAWD_PERPS_MODE` | `paper` |
 | Solana RPC | `SOLANA_RPC_URL` | `https://api.mainnet-beta.solana.com` |
+| Helius API | `HELIUS_API_KEY` | unset |
+| Helius RPC | `HELIUS_RPC_URL` | derived from `HELIUS_API_KEY` when present |
+| Birdeye API | `BIRDEYE_API_KEY` | unset |
+| Wallet watch address | `SOLANA_WALLET_ADDRESS` | unset |
 | Phoenix API | `PHOENIX_API_URL` | `https://perp-api.phoenix.trade` |
+| Phoenix WebSocket | `PHOENIX_WS_URL` | `wss://perp-api.phoenix.trade/v1/ws` |
 | Wallet key | `SOLANA_PRIVATE_KEY` | unset |
 
 This is intentionally paper-first. The command gives analysis prompts and config status; it does not place live orders.
+
+## Solana Data Tool
+
+`SolanaData` is a read-only built-in tool for Helius RPC/DAS, Birdeye token and wallet data, and Phoenix perps REST/WebSocket metadata.
+
+| Action family | Examples |
+| --- | --- |
+| Helius RPC/DAS | `heliusRpc`, `heliusDas` with `getAsset`, `getAssetsByOwner`, `searchAssets`, `getTokenAccounts`, `getSignaturesForAsset` |
+| Birdeye | `birdeyeTrending`, `birdeyeSearch`, `birdeyeWalletPortfolio`, `birdeyeTokenPrice` |
+| Phoenix perps | `phoenixMarkets`, `phoenixMarket`, `phoenixSnapshot`, `phoenixCandles`, `phoenixTraderState`, `phoenixTraderPnl`, `phoenixWsInfo` |
+
+Use `/solana` to inspect configured capabilities without exposing keys. The tool rejects transaction-submission RPC methods and returns a JSON success/error envelope for agent use.
 
 ## Architecture
 
 ```text
 v2/src/
+├── blockchain/              # Read-only Helius, Birdeye, and Phoenix integration
 ├── core/
 │   ├── agent-loop.mjs       # Async generator agent loop
 │   ├── streaming.mjs        # SSE handler for Anthropic compatibility

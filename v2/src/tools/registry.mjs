@@ -29,6 +29,7 @@ import { CronDeleteTool } from './cron-delete.mjs';
 import { CronListTool } from './cron-list.mjs';
 import { LspTool } from './lsp.mjs';
 import { ReadMcpResourceTool } from './read-mcp-resource.mjs';
+import { SolanaDataTool } from './solana-data.mjs';
 
 const BUILTIN_TOOLS = [
     BashTool,
@@ -56,6 +57,7 @@ const BUILTIN_TOOLS = [
     CronListTool,
     LspTool,
     ReadMcpResourceTool,
+    SolanaDataTool,
 ];
 
 export function createToolRegistry() {

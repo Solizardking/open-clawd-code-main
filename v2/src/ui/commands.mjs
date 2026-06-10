@@ -9,6 +9,7 @@ import { SessionManager } from '../core/session.mjs';
 import { CheckpointManager } from '../core/checkpoints.mjs';
 import { PromptCache } from '../core/cache.mjs';
 import { readEnv, listEnvVars } from '../config/env.mjs';
+import { getSolanaDataStatus } from '../blockchain/solana-data.mjs';
 import * as telemetry from '../telemetry/index.mjs';
 import fs from 'fs';
 import path from 'path';
@@ -102,7 +103,11 @@ export const COMMANDS = {
             checks.push(`XAI_API_KEY: ${process.env.XAI_API_KEY || process.env.GROK_API_KEY ? 'set' : 'NOT SET'}`);
             checks.push(`OPENROUTER_API_KEY: ${process.env.OPENROUTER_API_KEY ? 'set' : 'not set'}`);
             checks.push(`SOLANA_RPC_URL: ${process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com'}`);
+            checks.push(`HELIUS_API_KEY: ${process.env.HELIUS_API_KEY ? 'set' : 'not set'}`);
+            checks.push(`HELIUS_RPC_URL: ${process.env.HELIUS_RPC_URL ? 'set' : 'not set'}`);
+            checks.push(`BIRDEYE_API_KEY: ${process.env.BIRDEYE_API_KEY ? 'set' : 'not set'}`);
             checks.push(`PHOENIX_API_URL: ${process.env.PHOENIX_API_URL || 'https://perp-api.phoenix.trade'}`);
+            checks.push(`PHOENIX_WS_URL: ${process.env.PHOENIX_WS_URL || 'wss://perp-api.phoenix.trade/v1/ws'}`);
             checks.push(`Model: ${state.model || 'default'}`);
             checks.push(`Tools: ${state.tools?.list?.()?.length || 0}`);
             checks.push(`Messages: ${state.messages.length}`);
@@ -215,7 +220,10 @@ export const COMMANDS = {
                     perps: {
                         mode: 'paper',
                         rpcUrl: process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com',
+                        heliusRpcUrl: process.env.HELIUS_RPC_URL || '',
+                        birdeyeBaseUrl: process.env.BIRDEYE_BASE_URL || 'https://public-api.birdeye.so',
                         phoenixApiUrl: process.env.PHOENIX_API_URL || 'https://perp-api.phoenix.trade',
+                        phoenixWsUrl: process.env.PHOENIX_WS_URL || 'wss://perp-api.phoenix.trade/v1/ws',
                     },
                 }, null, 2));
             }
@@ -282,18 +290,55 @@ export const COMMANDS = {
         description: 'Show Solana perps configuration and paper-trading commands',
         handler(args, state) {
             const env = readEnv();
+            const solana = getSolanaDataStatus();
             const mode = process.env.OPEN_CLAWD_PERPS_MODE || env.OPEN_CLAWD_PERPS_MODE || 'paper';
             return [
                 'Open Clawd perps:',
                 `  Mode: ${mode}`,
                 `  RPC: ${process.env.SOLANA_RPC_URL || env.SOLANA_RPC_URL}`,
+                `  Helius: ${solana.helius.configured ? 'configured' : 'not configured'}`,
+                `  Birdeye: ${solana.birdeye.configured ? 'configured' : 'not configured'}`,
                 `  Phoenix API: ${process.env.PHOENIX_API_URL || env.PHOENIX_API_URL}`,
+                `  Phoenix WS: ${solana.phoenix.websocketUrl}`,
                 `  Wallet: ${process.env.SOLANA_PRIVATE_KEY ? 'configured' : 'not configured'}`,
+                '',
+                'Read-only data tools:',
+                '  SolanaData action=phoenixWsInfo symbol=SOL',
+                '  SolanaData action=dashboard symbol=SOL wallet=<address>',
+                '  SolanaData action=heliusDas method=getAssetsByOwner params={ ownerAddress }',
+                '  SolanaData action=birdeyeTrending limit=20',
                 '',
                 'Paper-first prompts:',
                 '  analyze SOL-PERP funding, orderbook depth, and 4h momentum',
                 '  build a paper grid strategy for SOL-PERP with risk limits',
                 '  summarize current positions and margin assumptions',
+            ].join('\n');
+        },
+    },
+
+    '/solana': {
+        description: 'Show read-only Helius, Birdeye, Phoenix, and wallet data capabilities',
+        handler(args, state) {
+            const status = getSolanaDataStatus();
+            return [
+                'Solana data layer:',
+                `  Chain: ${status.chain}`,
+                `  Helius RPC/DAS: ${status.helius.configured ? 'configured' : 'not configured'}`,
+                `  Helius RPC URL: ${status.helius.rpcUrl}`,
+                `  Birdeye: ${status.birdeye.configured ? 'configured' : 'not configured'} (${status.birdeye.baseUrl})`,
+                `  Phoenix REST: ${status.phoenix.restUrl}`,
+                `  Phoenix WS: ${status.phoenix.websocketUrl}`,
+                `  Wallet watch address: ${status.wallet.watchAddress}`,
+                `  Read-only: ${status.safety.readOnly ? 'yes' : 'no'}`,
+                '',
+                'Tool examples:',
+                '  SolanaData action=status',
+                '  SolanaData action=heliusRpc method=getSlot params=[]',
+                '  SolanaData action=heliusDas method=searchAssets params={ ownerAddress, tokenType }',
+                '  SolanaData action=birdeyeSearch query=JUP',
+                '  SolanaData action=birdeyeWalletPortfolio wallet=<address>',
+                '  SolanaData action=phoenixCandles symbol=SOL timeframe=1m limit=100',
+                '  SolanaData action=phoenixWsInfo symbol=SOL timeframe=1m',
             ].join('\n');
         },
     },

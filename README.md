@@ -38,7 +38,12 @@ Open Clawd prefers these environment variables:
 | `XAI_API_KEY` | xAI Grok API key. `GROK_API_KEY` is also accepted. |
 | `OPENROUTER_API_KEY` | OpenRouter key for `openrouter/*` models. |
 | `SOLANA_RPC_URL` | Solana RPC endpoint. Defaults to public mainnet RPC. |
+| `HELIUS_API_KEY` | Helius key for Solana RPC and DAS methods. |
+| `HELIUS_RPC_URL` | Helius RPC URL. Overrides the URL derived from `HELIUS_API_KEY`. |
+| `BIRDEYE_API_KEY` | Birdeye key for Solana trending, search, token price, and wallet portfolio data. |
+| `SOLANA_WALLET_ADDRESS` | Optional read-only wallet address for portfolio and trader-state lookups. |
 | `PHOENIX_API_URL` | Phoenix perps API endpoint. Defaults to `https://perp-api.phoenix.trade`. |
+| `PHOENIX_WS_URL` | Phoenix perps WebSocket endpoint. Defaults to `wss://perp-api.phoenix.trade/v1/ws`. |
 | `OPEN_CLAWD_PERPS_MODE` | `paper` by default. Use live trading only after adding real execution tools and explicit confirmations. |
 
 Compatibility providers still work with `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, and `GEMINI_API_KEY`.
@@ -56,9 +61,37 @@ clawd -m grok-3-mini "quick risk check"
 clawd -m openrouter/x-ai/grok-code-fast-1 "inspect the MCP client"
 ```
 
+## Solana Data
+
+Open Clawd includes a read-only `SolanaData` tool that combines:
+
+| Source | Capabilities |
+| --- | --- |
+| Helius | JSON-RPC plus DAS methods such as `getAsset`, `getAssetsByOwner`, `searchAssets`, `getTokenAccounts`, and `getSignaturesForAsset`. |
+| Birdeye | Trending tokens, token search, token price, and wallet token portfolio. |
+| Phoenix | Perps markets, market detail, exchange snapshot, candles, trader state/PnL, and WebSocket subscription templates. |
+
+The tool blocks transaction-submission RPC methods such as `sendTransaction` and `requestAirdrop`. It does not sign, build, or place live trades.
+
+Useful examples:
+
+```text
+SolanaData action=status
+SolanaData action=dashboard symbol=SOL wallet=<address>
+SolanaData action=heliusRpc method=getSlot params=[]
+SolanaData action=heliusDas method=getAssetsByOwner params={ ownerAddress: "<address>" }
+SolanaData action=birdeyeTrending limit=20
+SolanaData action=birdeyeSearch query=JUP
+SolanaData action=birdeyeWalletPortfolio wallet=<address>
+SolanaData action=phoenixCandles symbol=SOL timeframe=1m limit=100
+SolanaData action=phoenixWsInfo symbol=SOL timeframe=1m
+```
+
+`/solana` shows the configured Helius, Birdeye, Phoenix, and wallet data surface without printing secrets.
+
 ## Perps Command
 
-`/perps` shows the current Solana/Phoenix configuration and paper-trading prompt templates.
+`/perps` shows the current Solana/Phoenix configuration, read-only data tool examples, and paper-trading prompt templates.
 
 ```text
 /perps
@@ -102,6 +135,7 @@ Important commands:
 | `/fast` | Toggle `grok-4.20-non-reasoning`. |
 | `/doctor` | Check keys, provider, Solana, Phoenix, MCP, and local state. |
 | `/perps` | Show Solana perps configuration and paper prompts. |
+| `/solana` | Show Helius, Birdeye, Phoenix, and wallet data capabilities. |
 | `/tools` | List tools. |
 | `/permissions` | Show permission mode. |
 | `/agents` | List agents. |
@@ -121,7 +155,10 @@ Open Clawd reads `.clawd/settings.json` first and keeps `.claude/settings.json` 
   "perps": {
     "mode": "paper",
     "rpcUrl": "https://api.mainnet-beta.solana.com",
-    "phoenixApiUrl": "https://perp-api.phoenix.trade"
+    "heliusRpcUrl": "",
+    "birdeyeBaseUrl": "https://public-api.birdeye.so",
+    "phoenixApiUrl": "https://perp-api.phoenix.trade",
+    "phoenixWsUrl": "wss://perp-api.phoenix.trade/v1/ws"
   }
 }
 ```
