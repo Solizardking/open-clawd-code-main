@@ -1,0 +1,155 @@
+# Open Clawd
+
+Open Clawd is a Grok-first terminal coding agent with blockchain workflow built in. It keeps the fast local CLI, tools, permissions, MCP, agents, skills, sessions, and checkpoints from the v2 app, then points the default brain at xAI Grok and adds OpenRouter plus Solana perps configuration.
+
+The lobster theme is intentional: sharp claws, hard shells, paper-first trades, and no stale legacy release machinery.
+
+## Quick Start
+
+```bash
+cd v2
+npm install
+
+export XAI_API_KEY=xai-...
+node src/index.mjs "explain this codebase"
+```
+
+OpenRouter is supported for any OpenAI-compatible model routed through OpenRouter:
+
+```bash
+export OPENROUTER_API_KEY=sk-or-...
+node src/index.mjs -m openrouter/x-ai/grok-code-fast-1 "audit the perps config"
+```
+
+The primary binary is `clawd`; `occ` remains as a compatibility alias while the package is being renamed.
+
+```bash
+npm install -g .
+clawd
+clawd -p "write a Solana wallet safety checklist"
+```
+
+## Required Keys
+
+Open Clawd prefers these environment variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `XAI_API_KEY` | xAI Grok API key. `GROK_API_KEY` is also accepted. |
+| `OPENROUTER_API_KEY` | OpenRouter key for `openrouter/*` models. |
+| `SOLANA_RPC_URL` | Solana RPC endpoint. Defaults to public mainnet RPC. |
+| `PHOENIX_API_URL` | Phoenix perps API endpoint. Defaults to `https://perp-api.phoenix.trade`. |
+| `OPEN_CLAWD_PERPS_MODE` | `paper` by default. Use live trading only after adding real execution tools and explicit confirmations. |
+
+Compatibility providers still work with `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, and `GEMINI_API_KEY`.
+
+## Grok Models
+
+Open Clawd defaults to `grok-4.3`.
+
+Useful model examples:
+
+```bash
+clawd -m grok-4.3 "review the agent loop"
+clawd -m grok-4.20-non-reasoning "summarize changed files"
+clawd -m grok-3-mini "quick risk check"
+clawd -m openrouter/x-ai/grok-code-fast-1 "inspect the MCP client"
+```
+
+## Perps Command
+
+`/perps` shows the current Solana/Phoenix configuration and paper-trading prompt templates.
+
+```text
+/perps
+```
+
+The command does not place trades. It is a configuration and workflow entrypoint for paper-first perps analysis:
+
+```text
+analyze SOL-PERP funding, orderbook depth, and 4h momentum
+build a paper grid strategy for SOL-PERP with risk limits
+summarize current positions and margin assumptions
+```
+
+## CLI
+
+```bash
+clawd [options] [prompt]
+
+Options:
+  -m, --model <model>          Model to use
+  -p, --print <prompt>         Non-interactive mode
+  --permission-mode <mode>     default, auto, plan, acceptEdits, bypassPermissions, dontAsk
+  --system-prompt <text>       Override system prompt
+  --add-dir <path>             Additional instruction directory
+  --max-turns <n>              Maximum conversation turns
+  --allowedTools <tools>       Comma-separated allowed tools
+  --disallowedTools <tools>    Comma-separated denied tools
+  --output-format <fmt>        text, json, stream-json
+  -v, --verbose                Verbose output
+  -d, --debug                  Debug mode
+```
+
+## Slash Commands
+
+Important commands:
+
+| Command | Purpose |
+| --- | --- |
+| `/help` | Show commands. |
+| `/model <name>` | Switch model. |
+| `/fast` | Toggle `grok-4.20-non-reasoning`. |
+| `/doctor` | Check keys, provider, Solana, Phoenix, MCP, and local state. |
+| `/perps` | Show Solana perps configuration and paper prompts. |
+| `/tools` | List tools. |
+| `/permissions` | Show permission mode. |
+| `/agents` | List agents. |
+| `/skills` | List skills. |
+| `/config` | Show non-secret configuration. |
+
+## Config
+
+Open Clawd reads `.clawd/settings.json` first and keeps `.claude/settings.json` as a compatibility fallback.
+
+```json
+{
+  "model": "grok-4.3",
+  "permissions": {
+    "defaultMode": "auto"
+  },
+  "perps": {
+    "mode": "paper",
+    "rpcUrl": "https://api.mainnet-beta.solana.com",
+    "phoenixApiUrl": "https://perp-api.phoenix.trade"
+  }
+}
+```
+
+## Safety
+
+Open Clawd ships the `/perps` workflow as analysis and paper-trading scaffolding. Treat live Solana trading as irreversible financial execution: keep private keys out of prompts, require explicit confirmation, test on paper mode first, and do not risk funds you cannot afford to lose.
+
+## Project Layout
+
+```text
+v2/src/
+  agents/        custom agent loading
+  auth/          OAuth compatibility
+  config/        CLI, settings, env schema
+  core/          agent loop, providers, sessions, cache, scheduler
+  hooks/         tool lifecycle hooks
+  mcp/           MCP client and transports
+  permissions/   sandbox and permission checks
+  plugins/       plugin loader
+  skills/        skill loader and runner
+  tools/         built-in tools
+  ui/            REPL, Ink UI, slash commands
+```
+
+## Tests
+
+```bash
+cd v2
+npm test
+```

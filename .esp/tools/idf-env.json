@@ -1,0 +1,14 @@
+{
+    "idfInstalled": {
+        "/Users/8bit/Downloads/open-clawd-code-main/.esp/esp-idf-v5.5": {
+            "version": "5.5",
+            "path": "/Users/8bit/Downloads/open-clawd-code-main/.esp/esp-idf",
+            "features": [
+                "core"
+            ],
+            "targets": [
+                "esp32s3"
+            ]
+        }
+    }
+}

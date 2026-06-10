@@ -1,0 +1,83 @@
+# Open Clawd v2 Technical Guide
+
+## Quick Start
+
+```bash
+export XAI_API_KEY=xai-...
+node src/index.mjs "hello"
+node src/index.mjs
+node src/index.mjs -m openrouter/x-ai/grok-code-fast-1 -p "review providers"
+```
+
+## Provider Routing
+
+| Model prefix | Provider | Key |
+| --- | --- | --- |
+| `grok*`, `xai/*`, `x-ai/*` | xAI Grok | `XAI_API_KEY` or `GROK_API_KEY` |
+| `openrouter/*` | OpenRouter | `OPENROUTER_API_KEY` |
+| `gpt*`, `o1*`, `o3*` | OpenAI | `OPENAI_API_KEY` |
+| `claude*`, `anthropic*` | Anthropic compatibility | `ANTHROPIC_API_KEY` |
+| `gemini*` | Google | `GOOGLE_API_KEY` or `GEMINI_API_KEY` |
+
+Default model: `grok-4.3`.
+
+Fast mode: `grok-4.20-non-reasoning`.
+
+## Perps Surface
+
+`/perps` reports:
+
+| Setting | Env var | Default |
+| --- | --- | --- |
+| Mode | `OPEN_CLAWD_PERPS_MODE` | `paper` |
+| Solana RPC | `SOLANA_RPC_URL` | `https://api.mainnet-beta.solana.com` |
+| Phoenix API | `PHOENIX_API_URL` | `https://perp-api.phoenix.trade` |
+| Wallet key | `SOLANA_PRIVATE_KEY` | unset |
+
+This is intentionally paper-first. The command gives analysis prompts and config status; it does not place live orders.
+
+## Architecture
+
+```text
+v2/src/
+├── core/
+│   ├── agent-loop.mjs       # Async generator agent loop
+│   ├── streaming.mjs        # SSE handler for Anthropic compatibility
+│   ├── context-manager.mjs  # Token tracking and compaction
+│   ├── system-prompt.mjs    # Instruction file loading
+│   ├── session.mjs          # Save/resume
+│   ├── checkpoints.mjs      # File checkpointing and undo
+│   ├── cache.mjs            # Prompt cache markers
+│   ├── rate-limiter.mjs     # Retry/backoff helpers
+│   ├── providers.mjs        # xAI, OpenRouter, OpenAI, Anthropic, Google
+│   └── scheduler.mjs        # Cron task scheduling
+├── tools/                   # Built-in tools
+├── mcp/                     # MCP transports
+├── permissions/             # Permission checks and sandbox
+├── hooks/                   # Tool lifecycle hooks
+├── agents/                  # Custom agent definitions
+├── skills/                  # Skill discovery and execution
+├── plugins/                 # Plugin discovery
+├── auth/                    # OAuth compatibility
+├── config/                  # Settings, CLI args, env schema
+├── ui/                      # REPL, Ink app, slash commands
+└── telemetry/               # Local telemetry stub
+```
+
+## Config Lookup
+
+Open Clawd reads settings in this order, later files overriding earlier defaults:
+
+1. `~/.clawd/settings.json`
+2. `<project>/.clawd/settings.json`
+3. `<project>/.clawd/settings.local.json`
+4. `~/.claude/settings.json` compatibility fallback
+5. `<project>/.claude/settings.json` compatibility fallback
+6. `<project>/.claude/settings.local.json` compatibility fallback
+7. Environment overrides
+
+## Tests
+
+```bash
+npm test
+```
