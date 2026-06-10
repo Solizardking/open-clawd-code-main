@@ -10,6 +10,7 @@ import { CheckpointManager } from '../core/checkpoints.mjs';
 import { PromptCache } from '../core/cache.mjs';
 import { readEnv, listEnvVars } from '../config/env.mjs';
 import { getSolanaDataStatus } from '../blockchain/solana-data.mjs';
+import { getJupiterSwapStatus, parseSwapText } from '../blockchain/jupiter-swap.mjs';
 import * as telemetry from '../telemetry/index.mjs';
 import fs from 'fs';
 import path from 'path';
@@ -106,6 +107,7 @@ export const COMMANDS = {
             checks.push(`HELIUS_API_KEY: ${process.env.HELIUS_API_KEY ? 'set' : 'not set'}`);
             checks.push(`HELIUS_RPC_URL: ${process.env.HELIUS_RPC_URL ? 'set' : 'not set'}`);
             checks.push(`BIRDEYE_API_KEY: ${process.env.BIRDEYE_API_KEY ? 'set' : 'not set'}`);
+            checks.push(`JUPITER_API_KEY: ${process.env.JUPITER_API_KEY ? 'set' : 'not set'}`);
             checks.push(`PHOENIX_API_URL: ${process.env.PHOENIX_API_URL || 'https://perp-api.phoenix.trade'}`);
             checks.push(`PHOENIX_WS_URL: ${process.env.PHOENIX_WS_URL || 'wss://perp-api.phoenix.trade/v1/ws'}`);
             checks.push(`Model: ${state.model || 'default'}`);
@@ -222,6 +224,8 @@ export const COMMANDS = {
                         rpcUrl: process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com',
                         heliusRpcUrl: process.env.HELIUS_RPC_URL || '',
                         birdeyeBaseUrl: process.env.BIRDEYE_BASE_URL || 'https://public-api.birdeye.so',
+                        jupiterBaseUrl: process.env.JUPITER_BASE_URL || 'https://api.jup.ag',
+                        jupiterDefaultSlippageBps: parseInt(process.env.JUPITER_DEFAULT_SLIPPAGE_BPS || '50', 10),
                         phoenixApiUrl: process.env.PHOENIX_API_URL || 'https://perp-api.phoenix.trade',
                         phoenixWsUrl: process.env.PHOENIX_WS_URL || 'wss://perp-api.phoenix.trade/v1/ws',
                     },
@@ -340,6 +344,38 @@ export const COMMANDS = {
                 '  SolanaData action=phoenixCandles symbol=SOL timeframe=1m limit=100',
                 '  SolanaData action=phoenixWsInfo symbol=SOL timeframe=1m',
             ].join('\n');
+        },
+    },
+
+    '/swap': {
+        description: 'Show Jupiter swap quote/build workflow and parse natural-language swaps',
+        handler(args, state) {
+            const status = getJupiterSwapStatus();
+            const lines = [
+                'Jupiter swap:',
+                `  API: ${status.jupiter.configured ? 'configured' : 'not configured'} (${status.jupiter.baseUrl})`,
+                `  Wallet: ${status.wallet.watchAddress}`,
+                `  Natural language: local parser ${status.naturalLanguage.localParser ? 'on' : 'off'}, xAI ${status.naturalLanguage.xaiConfigured ? 'configured' : 'not configured'}`,
+                `  Default slippage: ${status.defaults.slippageBps} bps`,
+                `  Signs/sends: ${status.safety.signsTransactions ? 'yes' : 'no'}/${status.safety.sendsTransactions ? 'yes' : 'no'}`,
+                '',
+            ];
+
+            if (args?.trim()) {
+                const parsed = parseSwapText(args);
+                lines.push('Parsed request:');
+                lines.push(JSON.stringify(parsed, null, 2));
+                lines.push('');
+            }
+
+            lines.push('Tool examples:');
+            lines.push('  JupiterSwap action=preview text="swap 1 SOL to USDC"');
+            lines.push('  JupiterSwap action=quote inputSymbol=SOL outputSymbol=USDC amount=1 slippageBps=50');
+            lines.push('  JupiterSwap action=build inputSymbol=SOL outputSymbol=USDC amount=1 userPublicKey=<wallet>');
+            lines.push('  JupiterSwap action=preview text="swap 25 USDC to JUP" useAi=true');
+            lines.push('');
+            lines.push('Execution boundary: returns quotes and unsigned transactions only. Review then sign outside Open Clawd with `jup sign --tx <base64-transaction>`.');
+            return lines.join('\n');
         },
     },
 

@@ -41,6 +41,8 @@ Open Clawd prefers these environment variables:
 | `HELIUS_API_KEY` | Helius key for Solana RPC and DAS methods. |
 | `HELIUS_RPC_URL` | Helius RPC URL. Overrides the URL derived from `HELIUS_API_KEY`. |
 | `BIRDEYE_API_KEY` | Birdeye key for Solana trending, search, token price, and wallet portfolio data. |
+| `JUPITER_API_KEY` | Jupiter key for swap quotes and unsigned transaction builds. |
+| `JUPITER_WALLET_ADDRESS` | Optional wallet public key for unsigned Jupiter transaction builds. |
 | `SOLANA_WALLET_ADDRESS` | Optional read-only wallet address for portfolio and trader-state lookups. |
 | `PHOENIX_API_URL` | Phoenix perps API endpoint. Defaults to `https://perp-api.phoenix.trade`. |
 | `PHOENIX_WS_URL` | Phoenix perps WebSocket endpoint. Defaults to `wss://perp-api.phoenix.trade/v1/ws`. |
@@ -89,6 +91,26 @@ SolanaData action=phoenixWsInfo symbol=SOL timeframe=1m
 
 `/solana` shows the configured Helius, Birdeye, Phoenix, and wallet data surface without printing secrets.
 
+## Jupiter Swaps
+
+Open Clawd includes a guarded `JupiterSwap` tool and `/swap` command for natural-language swap previews:
+
+```text
+/swap swap 1 SOL to USDC
+JupiterSwap action=preview text="swap 1 SOL to USDC"
+JupiterSwap action=quote inputSymbol=SOL outputSymbol=USDC amount=1 slippageBps=50
+JupiterSwap action=build inputSymbol=SOL outputSymbol=USDC amount=1 userPublicKey=<wallet>
+JupiterSwap action=preview text="swap 25 USDC to JUP" useAi=true
+```
+
+`JupiterSwap` uses the Jupiter `/swap/v1/quote` and `/swap/v1/swap` flow with `x-api-key`. It returns quotes and unsigned transactions only. It does not store keys, sign transactions, or broadcast swaps. To sign an unsigned transaction after review, use the Jupiter CLI flow:
+
+```bash
+jup sign --tx <base64-transaction>
+```
+
+Natural-language parsing runs locally for simple requests such as `swap 1 SOL to USDC`. When `useAi=true` and `XAI_API_KEY` is set, xAI is used only to convert the phrase into explicit swap fields before previewing.
+
 ## Perps Command
 
 `/perps` shows the current Solana/Phoenix configuration, read-only data tool examples, and paper-trading prompt templates.
@@ -136,6 +158,7 @@ Important commands:
 | `/doctor` | Check keys, provider, Solana, Phoenix, MCP, and local state. |
 | `/perps` | Show Solana perps configuration and paper prompts. |
 | `/solana` | Show Helius, Birdeye, Phoenix, and wallet data capabilities. |
+| `/swap` | Show Jupiter quote/build workflow and parse natural-language swaps. |
 | `/tools` | List tools. |
 | `/permissions` | Show permission mode. |
 | `/agents` | List agents. |
@@ -157,6 +180,8 @@ Open Clawd reads `.clawd/settings.json` first and keeps `.claude/settings.json` 
     "rpcUrl": "https://api.mainnet-beta.solana.com",
     "heliusRpcUrl": "",
     "birdeyeBaseUrl": "https://public-api.birdeye.so",
+    "jupiterBaseUrl": "https://api.jup.ag",
+    "jupiterDefaultSlippageBps": 50,
     "phoenixApiUrl": "https://perp-api.phoenix.trade",
     "phoenixWsUrl": "wss://perp-api.phoenix.trade/v1/ws"
   }

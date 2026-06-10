@@ -34,6 +34,9 @@ Fast mode: `grok-4.20-non-reasoning`.
 | Helius API | `HELIUS_API_KEY` | unset |
 | Helius RPC | `HELIUS_RPC_URL` | derived from `HELIUS_API_KEY` when present |
 | Birdeye API | `BIRDEYE_API_KEY` | unset |
+| Jupiter API | `JUPITER_API_KEY` | unset |
+| Jupiter wallet | `JUPITER_WALLET_ADDRESS` | unset |
+| Jupiter slippage | `JUPITER_DEFAULT_SLIPPAGE_BPS` | `50` |
 | Wallet watch address | `SOLANA_WALLET_ADDRESS` | unset |
 | Phoenix API | `PHOENIX_API_URL` | `https://perp-api.phoenix.trade` |
 | Phoenix WebSocket | `PHOENIX_WS_URL` | `wss://perp-api.phoenix.trade/v1/ws` |
@@ -52,6 +55,19 @@ This is intentionally paper-first. The command gives analysis prompts and config
 | Phoenix perps | `phoenixMarkets`, `phoenixMarket`, `phoenixSnapshot`, `phoenixCandles`, `phoenixTraderState`, `phoenixTraderPnl`, `phoenixWsInfo` |
 
 Use `/solana` to inspect configured capabilities without exposing keys. The tool rejects transaction-submission RPC methods and returns a JSON success/error envelope for agent use.
+
+## Jupiter Swap Tool
+
+`JupiterSwap` is an unsigned-only swap integration for natural-language parsing, Jupiter quotes, and unsigned transaction builds.
+
+```text
+/swap swap 1 SOL to USDC
+JupiterSwap action=preview text="swap 1 SOL to USDC"
+JupiterSwap action=quote inputSymbol=SOL outputSymbol=USDC amount=1 slippageBps=50
+JupiterSwap action=build inputSymbol=SOL outputSymbol=USDC amount=1 userPublicKey=<wallet>
+```
+
+The tool never signs or broadcasts. Review the quote and unsigned transaction before signing externally with `jup sign --tx <base64-transaction>`. Set `useAi=true` to use `XAI_API_KEY` as a fallback parser for natural-language swap requests.
 
 ## Architecture
 

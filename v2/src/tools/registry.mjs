@@ -30,6 +30,7 @@ import { CronListTool } from './cron-list.mjs';
 import { LspTool } from './lsp.mjs';
 import { ReadMcpResourceTool } from './read-mcp-resource.mjs';
 import { SolanaDataTool } from './solana-data.mjs';
+import { JupiterSwapTool } from './jupiter-swap.mjs';
 
 const BUILTIN_TOOLS = [
     BashTool,
@@ -58,6 +59,7 @@ const BUILTIN_TOOLS = [
     LspTool,
     ReadMcpResourceTool,
     SolanaDataTool,
+    JupiterSwapTool,
 ];
 
 export function createToolRegistry() {

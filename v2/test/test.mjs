@@ -25,6 +25,7 @@ import { Spinner, highlightCode, renderToolProgress, renderStatusBar, renderErro
 import { loadSettings, SETTINGS_SCHEMA } from '../src/config/settings.mjs';
 import { readEnv, getEnv, listEnvVars, ENV_SCHEMA } from '../src/config/env.mjs';
 import { executeSolanaDataAction, getSolanaDataStatus } from '../src/blockchain/solana-data.mjs';
+import { executeJupiterSwapAction, getJupiterSwapStatus, parseSwapText } from '../src/blockchain/jupiter-swap.mjs';
 import { parseArgs } from '../src/config/cli-args.mjs';
 import * as telemetry from '../src/telemetry/index.mjs';
 import { cronStore } from '../src/tools/cron-create.mjs';
@@ -81,7 +82,7 @@ const expectedTools = [
     'WebFetch', 'WebSearch', 'TodoWrite', 'NotebookEdit', 'MultiEdit',
     'LS', 'ToolSearch', 'AskUser', 'EnterWorktree', 'ExitWorktree',
     'Skill', 'SendMessage', 'RemoteTrigger', 'CronCreate', 'CronDelete',
-    'CronList', 'LSP', 'ReadMcpResource', 'SolanaData',
+    'CronList', 'LSP', 'ReadMcpResource', 'SolanaData', 'JupiterSwap',
 ];
 const toolNames = toolList.map(t => t.name);
 for (const name of expectedTools) {
@@ -160,6 +161,10 @@ assertType(tsResult, 'string', 'ToolSearch returns string');
 // SolanaData status works offline and masks configured secrets
 const solanaToolResult = await registry.call('SolanaData', { action: 'status' });
 assertIncludes(solanaToolResult, '"ok": true', 'SolanaData status returns ok envelope');
+
+// JupiterSwap status works offline
+const jupiterToolResult = await registry.call('JupiterSwap', { action: 'status' });
+assertIncludes(jupiterToolResult, '"ok": true', 'JupiterSwap status returns ok envelope');
 
 // WebFetch validation
 const fetchValidation = await registry.call('WebFetch', { url: 'not-a-url' });
@@ -663,7 +668,7 @@ const expectedCommands = [
     '/login', '/logout', '/status', '/config', '/memory', '/forget',
     '/effort', '/think', '/plan', '/vim', '/terminal-setup', '/mcp',
     '/permissions', '/hooks', '/agents', '/skills', '/schedule',
-    '/extra-usage', '/undo', '/diff', '/listen', '/perps', '/solana', '/commit', '/pr', '/release',
+    '/extra-usage', '/undo', '/diff', '/listen', '/perps', '/solana', '/swap', '/commit', '/pr', '/release',
 ];
 for (const cmd of expectedCommands) {
     assert(COMMANDS[cmd] !== undefined, `Command ${cmd} exists`);
@@ -763,6 +768,11 @@ assertIncludes(perpsResult, 'Open Clawd perps', 'Perps shows Open Clawd perps st
 const solanaResult = COMMANDS['/solana'].handler('', cmdState);
 assertIncludes(solanaResult, 'Solana data layer', 'Solana command shows data layer status');
 
+// /swap
+const swapResult = COMMANDS['/swap'].handler('swap 1 SOL to USDC', cmdState);
+assertIncludes(swapResult, 'Jupiter swap', 'Swap command shows Jupiter swap status');
+assertIncludes(swapResult, '"inputSymbol": "SOL"', 'Swap command parses local swap text');
+
 // /pr
 const prResult = COMMANDS['/pr'].handler('', cmdState);
 assertIncludes(prResult, 'gh', 'PR mentions gh CLI');
@@ -842,6 +852,8 @@ assert(envList[0].description !== undefined, 'Env var has description');
 assert(ENV_SCHEMA.HELIUS_API_KEY !== undefined, 'Has HELIUS_API_KEY');
 assert(ENV_SCHEMA.HELIUS_RPC_URL !== undefined, 'Has HELIUS_RPC_URL');
 assert(ENV_SCHEMA.BIRDEYE_API_KEY !== undefined, 'Has BIRDEYE_API_KEY');
+assert(ENV_SCHEMA.JUPITER_API_KEY !== undefined, 'Has JUPITER_API_KEY');
+assert(ENV_SCHEMA.JUPITER_DEFAULT_SLIPPAGE_BPS !== undefined, 'Has JUPITER_DEFAULT_SLIPPAGE_BPS');
 assert(ENV_SCHEMA.PHOENIX_WS_URL !== undefined, 'Has PHOENIX_WS_URL');
 
 // getEnv with default
@@ -873,6 +885,37 @@ const wsInfo = await executeSolanaDataAction({ action: 'phoenixWsInfo', symbol: 
 assertEqual(wsInfo.ok, true, 'Phoenix WS info returns ok');
 assertIncludes(wsInfo.data.url, '/v1/ws', 'Phoenix WS URL uses /v1/ws');
 assertEqual(wsInfo.data.subscriptions.trades.subscription.symbol, 'SOL', 'Phoenix trades subscription uses symbol');
+
+// ---------- Jupiter Swap Tests ----------
+
+section('Jupiter Swap');
+
+const jupiterStatus = getJupiterSwapStatus({
+    JUPITER_API_KEY: 'secret-jupiter',
+    XAI_API_KEY: 'secret-xai',
+    JUPITER_WALLET_ADDRESS: 'wallet-address',
+});
+assert(jupiterStatus.jupiter.configured, 'Jupiter configured from API key');
+assert(jupiterStatus.naturalLanguage.xaiConfigured, 'xAI parser reports configured');
+assertEqual(jupiterStatus.wallet.watchAddress, 'configured', 'Jupiter wallet address detected');
+assertEqual(jupiterStatus.safety.signsTransactions, false, 'JupiterSwap does not sign');
+assertEqual(jupiterStatus.safety.sendsTransactions, false, 'JupiterSwap does not send');
+
+const parsedSwap = parseSwapText('swap 1.5 SOL to USDC slippage 75 bps', { defaultSlippageBps: 50 });
+assertEqual(parsedSwap.ok, true, 'Local swap parser succeeds');
+assertEqual(parsedSwap.inputSymbol, 'SOL', 'Local parser extracts input symbol');
+assertEqual(parsedSwap.outputSymbol, 'USDC', 'Local parser extracts output symbol');
+assertEqual(parsedSwap.inAmount, '1500000000', 'Local parser converts SOL amount to lamports');
+assertEqual(parsedSwap.slippageBps, 75, 'Local parser extracts slippage bps');
+
+const customMintParse = await executeJupiterSwapAction({
+    action: 'parse',
+    inputMint: 'So11111111111111111111111111111111111111112',
+    outputSymbol: 'USDC',
+    amount: '1',
+}, { JUPITER_DEFAULT_SLIPPAGE_BPS: '50' });
+assertEqual(customMintParse.ok, true, 'Custom mint parse returns envelope');
+assertEqual(customMintParse.data.ok, false, 'Custom mint with human amount is rejected without rawAmount');
 
 // ---------- CLI Args Tests ----------
 
