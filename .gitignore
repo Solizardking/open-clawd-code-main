@@ -1,38 +1,108 @@
-# Dependencies
-node_modules/
+# ─────────────────────────────────────────────────────────────────────────
+# Open Clawd — root .gitignore
+# Covers the monorepo (v2, clawd-code, clawd-grok, .esp, docs, src) and
+# the embedded ESP-IDF toolchain.
+# ─────────────────────────────────────────────────────────────────────────
 
-# Build output
+# ─── Node / npm workspaces ──────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+package-lock.json.bak
+
+# ─── Build output ───────────────────────────────────────────────────────
 dist/
 build/
+out/
+*.tsbuildinfo
+.turbo/
 *.tgz
+*.tar.gz
+*.zip
 
-# Environment
+# ─── Environment / secrets ──────────────────────────────────────────────
 .env
 .env.local
+.env.*.local
+.env.development
+.env.production
+.env.test
+secrets/
+*.pem
+*.key
+*.p8
+id_rsa
+id_ed25519
+id_*.pub
+wallet.json
+keypair.json
+sweeper.json
 
-# OS files
+# ─── OS files ───────────────────────────────────────────────────────────
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
+desktop.ini
 
-# IDE
+# ─── IDE / editors ──────────────────────────────────────────────────────
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
+.fuse_hidden*
+.history
+.cursor/
+.aider*
+*.code-workspace
+.opencode/
+.cline/
+.cline_settings.json
 
-# Claude Flow / agent state
+# ─── Claude / agent state ──────────────────────────────────────────────
+.claude/
+.clawd/
 .claude-flow/
+.claude-local/
+.openclawd/
+.open_clawd/
+.agent/
+.agents/
 
-# Python (legacy)
+# ─── Logs / runtime ─────────────────────────────────────────────────────
+logs/
+*.log
+.pids
+*.pid
+*.seed
+*.pid.lock
+
+# ─── Testing / coverage ─────────────────────────────────────────────────
+coverage/
+.nyc_output/
+*.lcov
+htmlcov/
+.tox/
+.nox/
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+.cache
+
+# ─── Python (legacy + ESP-IDF) ──────────────────────────────────────────
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-# Distribution / packaging
 .Python
-build/
 develop-eggs/
-dist/
 downloads/
 eggs/
 .eggs/
@@ -47,109 +117,22 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
-
-# PyInstaller
-#  Usually these files are written by a python script from a template
-#  before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
-
-# Installer logs
 pip-log.txt
 pip-delete-this-directory.txt
-
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py,cover
-.hypothesis/
-.pytest_cache/
-cover/
-
-# Translations
-*.mo
-*.pot
-
-# Django stuff:
-*.log
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-
-# Flask stuff:
-instance/
-.webassets-cache
-
-# Scrapy stuff:
-.scrapy
-
-# Sphinx documentation
-docs/_build/
-
-# PyBuilder
-.pybuilder/
-target/
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# IPython
-profile_default/
-ipython_config.py
-
-# pyenv
-#   For a library or package, you might want to ignore these files since the code is
-#   intended to run in multiple environments; otherwise, check them in:
-# .python-version
-
-# pipenv
-#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
-#   However, in case of collaboration, if having platform-specific dependencies or dependencies
-#   having no cross-platform support, pipenv may install dependencies that don't work, or not
-#   install all needed dependencies.
-#Pipfile.lock
-
-# UV
-#   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
-#uv.lock
-
-# poetry
-#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
-#   This is especially recommended for binary packages to ensure reproducibility, and is more
-#   commonly ignored for libraries.
-#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
-#poetry.lock
-
-# pdm
-#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
-#pdm.lock
-#   pdm stores project-wide configurations in .pdm.toml, but it is recommended to not include it
-#   in version control.
-#   https://pdm.fming.dev/latest/usage/project/#working-with-version-control
 .pdm.toml
 .pdm-python
 .pdm-build/
-
-# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
 __pypackages__/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+cython_debug/
 
-# Celery stuff
-celerybeat-schedule
-celerybeat.pid
-
-# SageMath parsed files
-*.sage.py
-
-# Environments
+# ─── Virtualenvs ────────────────────────────────────────────────────────
 .env
 .venv
 env/
@@ -157,38 +140,90 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+.python-version
+.python-version.bak
 
-# Spyder project settings
-.spyderproject
-.spyproject
+# ─── Tooling caches ─────────────────────────────────────────────────────
+.eslintcache
+.stylelintcache
+.parcel-cache/
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+.tscache
+.next/
+.nuxt/
+.svelte-kit/
+.vite/
+.cache-loader
+.babel-loader-cache
 
-# Rope project settings
-.ropeproject
+# ─── Bun (clawd-grok) ───────────────────────────────────────────────────
+bun.lockb
 
-# mkdocs documentation
-/site
+# ─── OpenTUI / TUI scratch ──────────────────────────────────────────────
+.tui/
+.tmp/
+tmp/
+scratch/
 
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
+# ─── Generated / cache directories ──────────────────────────────────────
+.cache/
+.cachier/
+.local/
+.config/
+.config.old
+.config.bak
 
-# Pyre type checker
-.pyre/
+# ─── ESP-IDF / embedded firmware ────────────────────────────────────────
+# These are kept under .esp/ as versioned build inputs, but ignore the
+# heavy per-build output directories that ESP-IDF creates in user trees.
+build/
+managed_components/
+dependencies.lock
+sdkconfig.old
+sdkconfig.OLD
+*.bin
+*.elf
+*.map
+*.o
+*.obj
+*.lo
+*.la
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exp
+*.ilk
+*.pdb
 
-# pytype static type analyzer
-.pytype/
+# ESP-IDF python virtualenv lives under .esp/tools/python_env/ — keep it
+# out of the repo even though the framework itself is checked in.
+.esp/tools/python_env/
+.esp/tools/dist/
+.esp/tools/tools/
+.esp/tools/espidf.constraints.v5.5.txt
+.esp/tools/idf-env.json
 
-# Cython debug symbols
-cython_debug/
+# ─── Workspaces (per-package ignores) ───────────────────────────────────
+# Subpackages ship their own .gitignore; root covers anything missed.
 
-# PyCharm
-#  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
-#  be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
-#  and can be added to the global gitignore or merged into this file.  For a more nuclear
-#  option (not recommended) you can uncomment the following to ignore the entire idea folder.
-#.idea/
+# v2
+v2/.DS_Store
 
-# PyPI configuration file
-.pypirc
-.aider*
+# clawd-code
+clawd-code/.DS_Store
+clawd-code/dist/
+clawd-code/.clawd/
+clawd-code/outputs/
+
+# clawd-grok
+clawd-grok/dist/
+clawd-grok/.DS_Store
+clawd-grok/coverage/
+
+# docs
+docs/.DS_Store

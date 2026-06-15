@@ -32,6 +32,7 @@ import { ReadMcpResourceTool } from './read-mcp-resource.mjs';
 import { SolanaDataTool } from './solana-data.mjs';
 import { JupiterSwapTool } from './jupiter-swap.mjs';
 import { XaiCapabilitiesTool } from './xai-capabilities.mjs';
+import { DFlowSpotTool } from './dflow-spot.mjs';
 
 const BUILTIN_TOOLS = [
     BashTool,
@@ -62,6 +63,7 @@ const BUILTIN_TOOLS = [
     SolanaDataTool,
     JupiterSwapTool,
     XaiCapabilitiesTool,
+    DFlowSpotTool,
 ];
 
 export function createToolRegistry() {

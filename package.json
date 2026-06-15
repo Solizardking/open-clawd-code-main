@@ -1,0 +1,57 @@
+{
+  "name": "open-clawd",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Open Clawd monorepo — Grok-first terminal coding agent with Solana perps, multi-provider routing, and embedded ESP-IDF tooling.",
+  "type": "module",
+  "workspaces": [
+    "v2",
+    "clawd-code",
+    "clawd-grok"
+  ],
+  "bin": {
+    "open-clawd": "./src/index.mjs",
+    "clawd": "./src/index.mjs",
+    "occ": "./src/index.mjs"
+  },
+  "scripts": {
+    "start": "node ./src/index.mjs",
+    "clawd": "node ./src/index.mjs",
+    "v2": "node ./v2/src/index.mjs",
+    "v2:test": "cd v2 && node test/test.mjs",
+    "clawd-code:build": "cd clawd-code && npm run build",
+    "clawd-code:dev": "cd clawd-code && npm run dev",
+    "clawd-grok:dev": "cd clawd-grok && bun run dev",
+    "clawd-grok:build": "cd clawd-grok && bun run build",
+    "clawd-grok:test": "cd clawd-grok && bunx vitest run",
+    "test": "node ./v2/test/test.mjs",
+    "doctor": "node ./src/index.mjs -p /doctor",
+    "version": "node -e \"console.log(require('./v2/package.json').version)\""
+  },
+  "keywords": [
+    "open-clawd",
+    "clawd",
+    "grok",
+    "xai",
+    "openrouter",
+    "solana",
+    "blockchain",
+    "perps",
+    "phoenix",
+    "lobster",
+    "cli",
+    "ai",
+    "monorepo"
+  ],
+  "license": "MIT",
+  "author": "Open Clawd",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "ink": "^5.2.1",
+    "ink-spinner": "^5.0.0",
+    "ink-text-input": "^6.0.0",
+    "react": "^18.3.1"
+  }
+}

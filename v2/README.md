@@ -1,5 +1,12 @@
 # Open Clawd v2 Technical Guide
 
+> Part of the **Open Clawd** monorepo. The v2 surface is the canonical
+> Open Clawd CLI: Grok-first coding, multi-provider routing, and
+> Solana perps. The repo root (`../README.md`) describes the full
+> monorepo (v2, clawd-code, clawd-grok, .esp). The top-level
+> `src/index.mjs` re-exports this entry, and the root `package.json`
+> exposes `open-clawd`, `clawd`, and `occ` bins that all launch v2.
+
 ## Quick Start
 
 ```bash
@@ -40,6 +47,12 @@ Fast mode: `grok-4.20-non-reasoning`.
 | Jupiter API | `JUPITER_API_KEY` | unset |
 | Jupiter wallet | `JUPITER_WALLET_ADDRESS` | unset |
 | Jupiter slippage | `JUPITER_DEFAULT_SLIPPAGE_BPS` | `50` |
+| DFlow API | `DFLOW_API_KEY` | unset |
+| DFlow REST | `DFLOW_TRADE_API_URL` | prod with key, otherwise dev |
+| DFlow WebSocket | `DFLOW_TRADE_API_WS_URL` | prod with key, otherwise dev |
+| DFlow wallet | `DFLOW_WALLET_ADDRESS` | unset |
+| DFlow slippage | `DFLOW_DEFAULT_SLIPPAGE_BPS` | `auto` |
+| DFlow priority fee | `DFLOW_DEFAULT_PRIORITY_FEE` | `auto` |
 | Wallet watch address | `SOLANA_WALLET_ADDRESS` | unset |
 | Phoenix API | `PHOENIX_API_URL` | `https://perp-api.phoenix.trade` |
 | Phoenix WebSocket | `PHOENIX_WS_URL` | `wss://perp-api.phoenix.trade/v1/ws` |
@@ -71,6 +84,24 @@ JupiterSwap action=build inputSymbol=SOL outputSymbol=USDC amount=1 userPublicKe
 ```
 
 The tool never signs or broadcasts. Review the quote and unsigned transaction before signing externally with `jup sign --tx <base64-transaction>`. Set `useAi=true` to use `XAI_API_KEY` as a fallback parser for natural-language swap requests.
+
+## DFlow Spot Tool
+
+`DFlowSpot` is an unsigned-only DFlow Trading API integration for spot quotes, `/order` transaction builds, priority fees, tokens, venues, and stream templates.
+
+```text
+/dflow
+/spot swap 1 SOL to USDC
+DFlowSpot action=quote text="swap 1 SOL to USDC"
+DFlowSpot action=quote inputSymbol=SOL outputSymbol=USDC amount=1 slippageBps=auto
+DFlowSpot action=order inputSymbol=SOL outputSymbol=USDC amount=1 userPublicKey=<wallet>
+DFlowSpot action=streamInfo inputSymbol=SOL outputSymbol=USDC
+DFlowSpot action=priorityFees
+DFlowSpot action=tokensWithDecimals
+DFlowSpot action=venues
+```
+
+When `DFLOW_API_KEY` is set, requests include `x-api-key` and default to the production Trading API. Without it, the tool defaults to DFlow developer endpoints. The tool never signs or broadcasts DFlow transactions.
 
 ## xAI Capabilities Tool
 

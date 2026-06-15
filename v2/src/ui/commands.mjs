@@ -11,6 +11,7 @@ import { PromptCache } from '../core/cache.mjs';
 import { readEnv, listEnvVars } from '../config/env.mjs';
 import { getSolanaDataStatus } from '../blockchain/solana-data.mjs';
 import { getJupiterSwapStatus, parseSwapText } from '../blockchain/jupiter-swap.mjs';
+import { getDFlowStatus, parseDFlowSpotText } from '../blockchain/dflow-spot.mjs';
 import { getXaiStatus } from '../xai/capabilities.mjs';
 import * as telemetry from '../telemetry/index.mjs';
 import fs from 'fs';
@@ -112,6 +113,9 @@ export const COMMANDS = {
             checks.push(`HELIUS_RPC_URL: ${process.env.HELIUS_RPC_URL ? 'set' : 'not set'}`);
             checks.push(`BIRDEYE_API_KEY: ${process.env.BIRDEYE_API_KEY ? 'set' : 'not set'}`);
             checks.push(`JUPITER_API_KEY: ${process.env.JUPITER_API_KEY ? 'set' : 'not set'}`);
+            checks.push(`DFLOW_API_KEY: ${process.env.DFLOW_API_KEY ? 'set' : 'not set'}`);
+            checks.push(`DFLOW_TRADE_API_URL: ${process.env.DFLOW_TRADE_API_URL || (process.env.DFLOW_API_KEY ? 'https://quote-api.dflow.net' : 'https://dev-quote-api.dflow.net')}`);
+            checks.push(`DFLOW_TRADE_API_WS_URL: ${process.env.DFLOW_TRADE_API_WS_URL || (process.env.DFLOW_API_KEY ? 'wss://quote-api.dflow.net' : 'wss://dev-quote-api.dflow.net')}`);
             checks.push(`PHOENIX_API_URL: ${process.env.PHOENIX_API_URL || 'https://perp-api.phoenix.trade'}`);
             checks.push(`PHOENIX_WS_URL: ${process.env.PHOENIX_WS_URL || 'wss://perp-api.phoenix.trade/v1/ws'}`);
             checks.push(`Model: ${state.model || 'default'}`);
@@ -230,6 +234,9 @@ export const COMMANDS = {
                         birdeyeBaseUrl: process.env.BIRDEYE_BASE_URL || 'https://public-api.birdeye.so',
                         jupiterBaseUrl: process.env.JUPITER_BASE_URL || 'https://api.jup.ag',
                         jupiterDefaultSlippageBps: parseInt(process.env.JUPITER_DEFAULT_SLIPPAGE_BPS || '50', 10),
+                        dflowTradeApiUrl: process.env.DFLOW_TRADE_API_URL || (process.env.DFLOW_API_KEY ? 'https://quote-api.dflow.net' : 'https://dev-quote-api.dflow.net'),
+                        dflowTradeApiWsUrl: process.env.DFLOW_TRADE_API_WS_URL || (process.env.DFLOW_API_KEY ? 'wss://quote-api.dflow.net' : 'wss://dev-quote-api.dflow.net'),
+                        dflowSettlementMint: process.env.DFLOW_SETTLEMENT_MINT || 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
                         phoenixApiUrl: process.env.PHOENIX_API_URL || 'https://perp-api.phoenix.trade',
                         phoenixWsUrl: process.env.PHOENIX_WS_URL || 'wss://perp-api.phoenix.trade/v1/ws',
                     },
@@ -379,6 +386,67 @@ export const COMMANDS = {
             lines.push('  JupiterSwap action=preview text="swap 25 USDC to JUP" useAi=true');
             lines.push('');
             lines.push('Execution boundary: returns quotes and unsigned transactions only. Review then sign outside Open Clawd with `jup sign --tx <base64-transaction>`.');
+            return lines.join('\n');
+        },
+    },
+
+    '/dflow': {
+        description: 'Show DFlow spot trading, priority fee, venue, and stream capabilities',
+        handler(args, state) {
+            const status = getDFlowStatus();
+            return [
+                'DFlow spot:',
+                `  API: ${status.dflow.configured ? 'configured' : 'not configured'} (${status.dflow.restUrl})`,
+                `  WebSocket: ${status.dflow.wsUrl}`,
+                `  Metadata API: ${status.dflow.metadataUrl}`,
+                `  Wallet: ${status.wallet.watchAddress}`,
+                `  Default slippage: ${status.defaults.slippageBps}`,
+                `  Default priority fee: ${status.defaults.priorityFee}`,
+                `  Signs/sends: ${status.safety.signsTransactions ? 'yes' : 'no'}/${status.safety.sendsTransactions ? 'yes' : 'no'}`,
+                '',
+                'Tool examples:',
+                '  DFlowSpot action=status',
+                '  DFlowSpot action=priorityFees',
+                '  DFlowSpot action=tokensWithDecimals',
+                '  DFlowSpot action=venues',
+                '  DFlowSpot action=streamInfo inputSymbol=SOL outputSymbol=USDC',
+                '  DFlowSpot action=orderStatus signature=<tx-signature>',
+                '',
+                'Use /spot <request> for natural-language spot quote/order examples.',
+            ].join('\n');
+        },
+    },
+
+    '/spot': {
+        description: 'Show DFlow spot quote/build workflow and parse natural-language spot trades',
+        handler(args, state) {
+            const status = getDFlowStatus();
+            const lines = [
+                'DFlow spot trading:',
+                `  API: ${status.dflow.configured ? 'configured' : 'not configured'} (${status.dflow.restUrl})`,
+                `  Streams: quote=${status.streams.quoteStream}, book=${status.streams.bookStream}`,
+                `  Wallet: ${status.wallet.watchAddress}`,
+                `  Default slippage: ${status.defaults.slippageBps}`,
+                `  Priority fee default: ${status.defaults.priorityFee}`,
+                `  Signs/sends: ${status.safety.signsTransactions ? 'yes' : 'no'}/${status.safety.sendsTransactions ? 'yes' : 'no'}`,
+                '',
+            ];
+
+            if (args?.trim()) {
+                const parsed = parseDFlowSpotText(args);
+                lines.push('Parsed request:');
+                lines.push(JSON.stringify(parsed, null, 2));
+                lines.push('');
+            }
+
+            lines.push('Tool examples:');
+            lines.push('  DFlowSpot action=quote text="swap 1 SOL to USDC"');
+            lines.push('  DFlowSpot action=quote inputSymbol=SOL outputSymbol=USDC amount=1 slippageBps=auto');
+            lines.push('  DFlowSpot action=order inputSymbol=SOL outputSymbol=USDC amount=1 userPublicKey=<wallet>');
+            lines.push('  DFlowSpot action=streamInfo inputSymbol=SOL outputSymbol=USDC');
+            lines.push('  DFlowSpot action=priorityFees');
+            lines.push('');
+            lines.push('Execution boundary: returns quotes, metadata, streams, and unsigned/signable DFlow order transactions only. Review and sign with an external wallet flow.');
             return lines.join('\n');
         },
     },

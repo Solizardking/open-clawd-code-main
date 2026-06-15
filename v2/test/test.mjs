@@ -26,6 +26,7 @@ import { loadSettings, SETTINGS_SCHEMA } from '../src/config/settings.mjs';
 import { readEnv, getEnv, listEnvVars, ENV_SCHEMA } from '../src/config/env.mjs';
 import { executeSolanaDataAction, getSolanaDataStatus } from '../src/blockchain/solana-data.mjs';
 import { executeJupiterSwapAction, getJupiterSwapStatus, parseSwapText } from '../src/blockchain/jupiter-swap.mjs';
+import { executeDFlowSpotAction, getDFlowStatus, parseDFlowSpotText } from '../src/blockchain/dflow-spot.mjs';
 import { getXaiStatus } from '../src/xai/capabilities.mjs';
 import { parseArgs } from '../src/config/cli-args.mjs';
 import * as telemetry from '../src/telemetry/index.mjs';
@@ -83,7 +84,7 @@ const expectedTools = [
     'WebFetch', 'WebSearch', 'TodoWrite', 'NotebookEdit', 'MultiEdit',
     'LS', 'ToolSearch', 'AskUser', 'EnterWorktree', 'ExitWorktree',
     'Skill', 'SendMessage', 'RemoteTrigger', 'CronCreate', 'CronDelete',
-    'CronList', 'LSP', 'ReadMcpResource', 'SolanaData', 'JupiterSwap', 'XaiCapabilities',
+    'CronList', 'LSP', 'ReadMcpResource', 'SolanaData', 'JupiterSwap', 'XaiCapabilities', 'DFlowSpot',
 ];
 const toolNames = toolList.map(t => t.name);
 for (const name of expectedTools) {
@@ -166,6 +167,10 @@ assertIncludes(solanaToolResult, '"ok": true', 'SolanaData status returns ok env
 // JupiterSwap status works offline
 const jupiterToolResult = await registry.call('JupiterSwap', { action: 'status' });
 assertIncludes(jupiterToolResult, '"ok": true', 'JupiterSwap status returns ok envelope');
+
+// DFlowSpot status works offline
+const dflowToolResult = await registry.call('DFlowSpot', { action: 'status' });
+assertIncludes(dflowToolResult, '"ok": true', 'DFlowSpot status returns ok envelope');
 
 // XaiCapabilities status works offline
 const xaiToolResult = await registry.call('XaiCapabilities', { action: 'status' });
@@ -665,7 +670,7 @@ fs.rmSync(skillDir, { recursive: true, force: true });
 section('Slash Commands');
 
 const commandCount = Object.keys(COMMANDS).length;
-assert(commandCount >= 38, `Should have >= 38 commands, got ${commandCount}`);
+assert(commandCount >= 40, `Should have >= 40 commands, got ${commandCount}`);
 
 const expectedCommands = [
     '/help', '/clear', '/compact', '/cost', '/doctor', '/fast', '/model',
@@ -673,7 +678,7 @@ const expectedCommands = [
     '/login', '/logout', '/status', '/config', '/memory', '/forget',
     '/effort', '/think', '/plan', '/vim', '/terminal-setup', '/mcp',
     '/permissions', '/hooks', '/agents', '/skills', '/schedule',
-    '/extra-usage', '/undo', '/diff', '/listen', '/perps', '/solana', '/swap', '/xai', '/voice', '/commit', '/pr', '/release',
+    '/extra-usage', '/undo', '/diff', '/listen', '/perps', '/solana', '/swap', '/dflow', '/spot', '/xai', '/voice', '/commit', '/pr', '/release',
 ];
 for (const cmd of expectedCommands) {
     assert(COMMANDS[cmd] !== undefined, `Command ${cmd} exists`);
@@ -778,6 +783,15 @@ const swapResult = COMMANDS['/swap'].handler('swap 1 SOL to USDC', cmdState);
 assertIncludes(swapResult, 'Jupiter swap', 'Swap command shows Jupiter swap status');
 assertIncludes(swapResult, '"inputSymbol": "SOL"', 'Swap command parses local swap text');
 
+// /dflow
+const dflowResult = COMMANDS['/dflow'].handler('', cmdState);
+assertIncludes(dflowResult, 'DFlow spot', 'DFlow command shows spot status');
+
+// /spot
+const spotResult = COMMANDS['/spot'].handler('swap 1 SOL to USDC', cmdState);
+assertIncludes(spotResult, 'DFlow spot trading', 'Spot command shows DFlow spot status');
+assertIncludes(spotResult, '"inputSymbol": "SOL"', 'Spot command parses local spot text');
+
 // /xai
 const xaiResult = COMMANDS['/xai'].handler('', cmdState);
 assertIncludes(xaiResult, 'xAI capabilities', 'xAI command shows capabilities');
@@ -870,6 +884,10 @@ assert(ENV_SCHEMA.HELIUS_RPC_URL !== undefined, 'Has HELIUS_RPC_URL');
 assert(ENV_SCHEMA.BIRDEYE_API_KEY !== undefined, 'Has BIRDEYE_API_KEY');
 assert(ENV_SCHEMA.JUPITER_API_KEY !== undefined, 'Has JUPITER_API_KEY');
 assert(ENV_SCHEMA.JUPITER_DEFAULT_SLIPPAGE_BPS !== undefined, 'Has JUPITER_DEFAULT_SLIPPAGE_BPS');
+assert(ENV_SCHEMA.DFLOW_API_KEY !== undefined, 'Has DFLOW_API_KEY');
+assert(ENV_SCHEMA.DFLOW_TRADE_API_URL !== undefined, 'Has DFLOW_TRADE_API_URL');
+assert(ENV_SCHEMA.DFLOW_TRADE_API_WS_URL !== undefined, 'Has DFLOW_TRADE_API_WS_URL');
+assert(ENV_SCHEMA.DFLOW_DEFAULT_SLIPPAGE_BPS !== undefined, 'Has DFLOW_DEFAULT_SLIPPAGE_BPS');
 assert(ENV_SCHEMA.PHOENIX_WS_URL !== undefined, 'Has PHOENIX_WS_URL');
 
 // getEnv with default
@@ -932,6 +950,49 @@ const customMintParse = await executeJupiterSwapAction({
 }, { JUPITER_DEFAULT_SLIPPAGE_BPS: '50' });
 assertEqual(customMintParse.ok, true, 'Custom mint parse returns envelope');
 assertEqual(customMintParse.data.ok, false, 'Custom mint with human amount is rejected without rawAmount');
+
+// ---------- DFlow Spot Tests ----------
+
+section('DFlow Spot');
+
+const dflowStatus = getDFlowStatus({
+    DFLOW_API_KEY: 'secret-dflow',
+    DFLOW_WALLET_ADDRESS: 'wallet-address',
+});
+assert(dflowStatus.dflow.configured, 'DFlow configured from API key');
+assertIncludes(dflowStatus.dflow.restUrl, 'quote-api.dflow.net', 'DFlow uses production REST when key is set');
+assertIncludes(dflowStatus.dflow.wsUrl, 'quote-api.dflow.net', 'DFlow uses production WS when key is set');
+assertEqual(dflowStatus.wallet.watchAddress, 'configured', 'DFlow wallet address detected');
+assertEqual(dflowStatus.safety.signsTransactions, false, 'DFlowSpot does not sign');
+assertEqual(dflowStatus.safety.sendsTransactions, false, 'DFlowSpot does not send');
+assertEqual(dflowStatus.safety.apiKeyStored, false, 'DFlow API key is not stored');
+
+const parsedDFlowSpot = parseDFlowSpotText('swap 1.5 SOL to USDC slippage 25 bps', { defaultSlippageBps: 'auto', defaultPriorityFee: 'auto' });
+assertEqual(parsedDFlowSpot.ok, true, 'DFlow local spot parser succeeds');
+assertEqual(parsedDFlowSpot.inputSymbol, 'SOL', 'DFlow parser extracts input symbol');
+assertEqual(parsedDFlowSpot.outputSymbol, 'USDC', 'DFlow parser extracts output symbol');
+assertEqual(parsedDFlowSpot.amount, '1500000000', 'DFlow parser converts SOL amount to lamports');
+assertEqual(parsedDFlowSpot.slippageBps, 25, 'DFlow parser extracts slippage bps');
+
+const dflowCustomMintParse = await executeDFlowSpotAction({
+    action: 'parse',
+    inputMint: 'So11111111111111111111111111111111111111112',
+    outputSymbol: 'USDC',
+    amount: '1',
+}, { DFLOW_DEFAULT_SLIPPAGE_BPS: 'auto' });
+assertEqual(dflowCustomMintParse.ok, true, 'DFlow custom mint parse returns envelope');
+assertEqual(dflowCustomMintParse.data.ok, false, 'DFlow custom mint with human amount is rejected without rawAmount');
+
+const dflowStreamInfo = await executeDFlowSpotAction({
+    action: 'streamInfo',
+    inputSymbol: 'SOL',
+    outputSymbol: 'USDC',
+}, { DFLOW_API_KEY: 'secret-dflow' });
+assertEqual(dflowStreamInfo.ok, true, 'DFlow streamInfo returns envelope');
+assertEqual(dflowStreamInfo.data.ok, true, 'DFlow streamInfo payload succeeds');
+assertIncludes(dflowStreamInfo.data.quoteStream.url, '/quote-stream', 'DFlow quote stream URL is included');
+assertIncludes(dflowStreamInfo.data.bookStream.url, '/book-stream', 'DFlow book stream URL is included');
+assertEqual(dflowStreamInfo.data.headers['x-api-key'], '<DFLOW_API_KEY>', 'DFlow streamInfo masks API key header');
 
 // ---------- xAI Capabilities Tests ----------
 
