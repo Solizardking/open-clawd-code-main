@@ -785,7 +785,7 @@ Open Clawd ships the `/perps` workflow as analysis and paper-trading scaffolding
 
 ---
 
-## 🦞 Where to look first (4-pane dashboard)
+## 🦞 Where to look first (6-pane dashboard)
 
 ```
  ┌─────────────────────┬─────────────────────┐
@@ -796,13 +796,52 @@ Open Clawd ships the `/perps` workflow as analysis and paper-trading scaffolding
  │  v2/README.md       │  clawd-plugin/      │
  │  73 .mjs files      │  19 .ts files       │
  ├─────────────────────┼─────────────────────┤
- │  clawd-grok         │  .esp               │
+ │  clawd-grok         │  core-ai (Helius)   │
  │  ──────────────     │  ──────────────     │
- │  clawd-grok/src/    │  .esp/esp-idf/      │
- │  index.ts           │  v5.5 framework     │
- │  146 .ts/.tsx       │  .esp/tools/        │
- │  Bun runtime        │  python venv        │
+ │  clawd-grok/src/    │  helius-cli/        │
+ │  index.ts           │  helius-mcp/        │
+ │  146 .ts/.tsx       │  helius-skills/     │
+ │  Bun runtime        │  helius-plugin/     │
+ │                     │  helius-cursor/     │
+ ├─────────────────────┼─────────────────────┤
+ │  .esp firmware      │  constitution       │
+ │  ──────────────     │  ──────────────     │
+ │  .esp/esp-idf/      │  CONSTITUTION.md    │
+ │  v5.5 framework     │  CLAWD copy.md      │
+ │  .esp/tools/        │  6-law harness      │
+ │  python venv        │  CC0 licensed       │
  └─────────────────────┴─────────────────────┘
+```
+
+---
+
+## 🦞 Helius Companion (core-ai/)
+
+The `core-ai/` workspace is a **Helius companion stack** — the live Solana infrastructure, MCP server, and Clawd Code skills that the v2 surface talks to at runtime.
+
+| Package | What it is | Run with |
+|---|---|---|
+| `core-ai/helius-cli/` | TypeScript CLI for Helius accounts and Solana data queries | `npm install -g helius-cli` |
+| `core-ai/helius-mcp/` | MCP server with **10 public tools** (9 routed domains + `expandResult`) | `npx helius-mcp@latest` in `.clawd/settings.json` |
+| `core-ai/helius-cursor/` | Cursor AI rules + skills + agents bundle | drop into `.cursor/` |
+| `core-ai/helius-plugin/` | Clawd Code plugin — bundles all skills, auto-starts MCP | `clawd --plugin-dir ./helius-plugin` |
+| `core-ai/helius-skills/` | 6 standalone Clawd Code skills for Solana building | `./install.sh` from core-ai/ |
+
+**Quick start (from monorepo root):**
+
+```bash
+# MCP-only setup — add to .clawd/settings.json:
+cat >> .clawd/settings.json <<'JSON'
+{
+  "mcpServers": {
+    "helius": { "command": "npx", "args": ["helius-mcp@latest"] }
+  }
+}
+JSON
+
+# Or use the full Clawd Code plugin bundle:
+cd clawd-code
+npx tsx src/cli.ts --plugin-dir ../core-ai/helius-plugin
 ```
 
 ---
