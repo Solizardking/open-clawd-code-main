@@ -267,6 +267,8 @@ async function main(): Promise<void> {
     'arena':       C.cmdArena,
     '/agents':     C.cmdAgents,
     'agents':      C.cmdAgents,
+    '/mcp':        C.cmdMcp,
+    'mcp':         C.cmdMcp,
     '/goal':       C.cmdGoal,
     'goal':        C.cmdGoal,
     '/help':       C.cmdHelp,

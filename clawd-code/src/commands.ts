@@ -5,7 +5,8 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { CLAWD_MINT, arena } from './arena.js';
 import { loadClawdEnv } from './env.js';
 import { createWallet, listWallets } from './wallet.js';
@@ -17,6 +18,9 @@ const HELIUS_RPC = CLAWD_ENV.HELIUS_RPC_URL ?? process.env.HELIUS_RPC_URL ??
     ? `https://mainnet.helius-rpc.com/?api-key=${HELIUS_KEY}`
     : 'https://api.mainnet-beta.solana.com');
 const PHOENIX_RISE = 'https://api.phoenix.gg/enclave';
+const MODULE_DIR = dirname(fileURLToPath(import.meta.url));
+const CLAWD_CODE_ROOT = resolve(MODULE_DIR, '..');
+const MONOREPO_ROOT = resolve(CLAWD_CODE_ROOT, '..');
 
 type JsonRpcResponse<T = unknown> = {
   result?: T;
@@ -290,6 +294,53 @@ export async function cmdFunding(args: string[]): Promise<void> {
   console.log('╚════════════════════════════════════════════════════════╝\n');
 }
 
+export async function cmdMcp(args: string[]): Promise<void> {
+  const sub = args[0] ?? 'status';
+  const env = loadClawdEnv();
+  const rootLauncher = join(MONOREPO_ROOT, 'src', 'index.mjs');
+  const pumpDist = join(MONOREPO_ROOT, 'mcp-server', 'dist', 'index.js');
+  const hasRootLauncher = existsSync(rootLauncher);
+  const hasPumpDist = existsSync(pumpDist);
+  const nodeMajor = parseInt(process.versions.node.split('.')[0] ?? '0', 10);
+  const monorepoManaged = hasRootLauncher;
+
+  if (sub === 'config') {
+    const serverConfig = {
+      mcpServers: {
+        'clawd-code': monorepoManaged
+          ? { command: 'node', args: ['../../src/index.mjs', 'legacy'] }
+          : { command: 'npx', args: ['@solana-clawd/clawd-code@latest'] },
+        'pump-mcp': monorepoManaged
+          ? { command: 'node', args: ['../../src/index.mjs', 'mcp'] }
+          : { command: 'node', args: ['../../mcp-server/dist/index.js'] },
+      },
+    };
+    console.log(JSON.stringify(serverConfig, null, 2));
+    return;
+  }
+
+  const runtimeMessage = nodeMajor >= 25
+    ? `Node ${process.versions.node} detected — root pump-mcp launcher is guarded; use Node 18-22 for local mcp-server startup`
+    : `Node ${process.versions.node} detected — local mcp-server can be launched through the root bridge`;
+
+  console.log('\n╔═══════════════════════════════════════════════════════════╗');
+  console.log('║  CLAWD CODE — MCP BRIDGE STATUS                           ║');
+  console.log('╠═══════════════════════════════════════════════════════════╣');
+  console.log(`║  Shared env: ${(existsSync(join(homedir(), '.clawd', '.env')) ? '~/.clawd/.env' : '(not found)').padEnd(47)}║`);
+  console.log(`║  Local env:  ${(existsSync(join(homedir(), '.clawd-code', '.env')) ? '~/.clawd-code/.env' : '(not found)').padEnd(47)}║`);
+  console.log(`║  Root CLI:   ${(hasRootLauncher ? rootLauncher : 'missing').slice(0, 47).padEnd(47)}║`);
+  console.log(`║  Pump dist:  ${(hasPumpDist ? pumpDist : 'missing').slice(0, 47).padEnd(47)}║`);
+  console.log(`║  Vulcan MCP: ${(env.VULCAN_MCP_URL || 'http://localhost:3001').slice(0, 47).padEnd(47)}║`);
+  console.log('╠═══════════════════════════════════════════════════════════╣');
+  console.log(`║  ${runtimeMessage.slice(0, 57).padEnd(57)}║`);
+  console.log('╠═══════════════════════════════════════════════════════════╣');
+  console.log('║  Commands:                                                ║');
+  console.log('║  clawd-code mcp status   Show bridge/runtime state        ║');
+  console.log('║  clawd-code mcp config   Print local MCP JSON snippet     ║');
+  console.log('║  clawd mcp --http        Start Pump MCP via root bridge   ║');
+  console.log('╚═══════════════════════════════════════════════════════════╝\n');
+}
+
 export async function cmdHelp(args: string[]): Promise<void> {
   console.log('\n╔════════════════════════════════════════════════════════╗');
   console.log('║  CLAWD CODE — Help                                     ║');
@@ -308,6 +359,7 @@ export async function cmdHelp(args: string[]): Promise<void> {
   console.log('║  strategies      Vulcan strategy runners               ║');
   console.log('║  arena [sub]     Agent Arena: mint|register|fetch|review║');
   console.log('║  agents          Clawd agent registry                  ║');
+  console.log('║  mcp [sub]       MCP bridge status + config snippet    ║');
   console.log('║  models          Model registry (Grok+Claude+DeepSeek) ║');
   console.log('║  provider        Switch xai/anthropic/openrouter/ds    ║');
   console.log('║  goal [text]     Natural language intent router        ║');

@@ -64,7 +64,8 @@ work for compatibility.
 ## Configuration
 
 Runtime configuration lives in `~/.clawd-code/.env`. Start from
-[.env.example](./.env.example).
+[.env.example](./.env.example). `clawd-code` also reads `~/.clawd/.env` so it
+can share provider and RPC settings with the root `clawd` launcher.
 
 | Variable | Description | Default |
 | --- | --- | --- |
@@ -81,6 +82,23 @@ Runtime configuration lives in `~/.clawd-code/.env`. Start from
 | `LIVE_TRADING` | Enables live trading path when true | `false` |
 | `OPERATOR_CONFIRMED` | Required operator acknowledgement for live trading | `false` |
 | `PERPS_SIM_ONLY` | Keeps perps execution simulated | `true` |
+
+## Monorepo Integration
+
+When `clawd-code` is used inside the `open-clawd` monorepo, the canonical
+control plane is the root `clawd` launcher:
+
+```bash
+node src/index.mjs legacy code "Review this TypeScript"
+node src/index.mjs grok --prompt "show me SOL perps orderbook depth"
+node src/index.mjs mcp --http
+clawd-code mcp status
+clawd-code mcp config
+```
+
+The bundled plugin config in `clawd-code/clawd-plugin/.mcp.json` now points the
+local `clawd-code` and `pump-mcp` servers through the root launcher so the repo
+uses one orchestration path.
 
 Never commit `.env`, wallet files, API keys, private keys, or generated outputs.
 The repository ignore rules exclude `.env`, `.clawd/`, `node_modules/`,

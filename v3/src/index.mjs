@@ -113,6 +113,12 @@ async function runDelegatedRuntime(kind, args) {
     }
 
     if (kind === 'mcp-server') {
+        const nodeMajor = Number.parseInt(process.versions.node.split('.')[0] || '0', 10);
+        if (nodeMajor >= 25) {
+            console.error('[CLAWD] mcp-server is wired into the monorepo, but its current MCP SDK dependency is not compatible with Node ' + process.versions.node + '.');
+            console.error('[CLAWD] Use Node 18-22 for `clawd mcp ...`, or run the package in a pinned runtime before starting the server.');
+            return 1;
+        }
         const pkgDir = path.join(root, 'mcp-server');
         const builtEntry = path.join(pkgDir, 'dist', 'index.js');
         const sourceEntry = path.join(pkgDir, 'src', 'index.ts');

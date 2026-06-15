@@ -1,6 +1,6 @@
 <!-- ╔══════════════════════════════════════════════════════════════════════════╗ -->
-<!-- ║   OpenClawd Skills  ·  x402.wtf/skills  ·  x402.wtf/skills      ║ -->
-<!-- ║   130+ installable agent skill packs                                    ║ -->
+<!-- ║   OpenClawd Skills  ·  x402.wtf/skills                                ║ -->
+<!-- ║   144 installable agent skill packs                                    ║ -->
 <!-- ╚══════════════════════════════════════════════════════════════════════════╝ -->
 
 <div align="center">
@@ -8,24 +8,25 @@
 ```
   ╔═══════════════════════════════════════════════════════════════════╗
   ║   O P E N C L A W D   S K I L L S   C A T A L O G               ║
-  ║   140+ installable agent skill packs                             ║
+  ║   144 installable agent skill packs                             ║
   ╠═══════════════════════════════════════════════════════════════════╣
   ║                                                                   ║
   ║  🦀 Perps          vulcan (18) · imperial (11)                   ║
-  ║  💸 DeFi           dflow (8) · pump.fun (20+) · solana (6)       ║
+  ║  💸 DeFi/Solana    dflow (8) · pump.fun (23) · jupiter · phantom║
   ║  🛠  Dev Tools      github · tmux · oracle · skill-creator        ║
   ║  🎙 Media/AI       whisper · tts · image-gen · video · voice     ║
   ║  💬 Messaging      slack · discord · imsg · himalaya · wacli     ║
   ║  📝 Productivity   notion · obsidian · bear · apple-notes        ║
   ║  🔧 Utilities      1password · gemini · peekaboo · eightctl      ║
+  ║  ⛏️  Mining         ore-master                                   ║
+  ║  🪪  Identity       agent-arena · agent-auth · pay · clawd-guard ║
   ║                                                                   ║
   ╚═══════════════════════════════════════════════════════════════════╝
 ```
 
 [![Skills](https://img.shields.io/badge/x402.wtf/skills-catalog-9B59B6?style=flat-square)](https://x402.wtf/skills)
-[![x402 Skills](https://img.shields.io/badge/x402.wtf/skills-marketplace-1E5AA8?style=flat-square)](https://x402.wtf/skills)
+[![Marketplace](https://img.shields.io/badge/x402.wtf/skills-marketplace-1E5AA8?style=flat-square)](https://x402.wtf/skills)
 [![Website](https://img.shields.io/badge/x402.wtf-147D64?style=flat-square)](https://x402.wtf)
-[![x402](https://img.shields.io/badge/x402.wtf-1E5AA8?style=flat-square)](https://x402.wtf)
 
 </div>
 
@@ -46,7 +47,7 @@ clawd skill list                   # show installed skills
 clawd skill search "perps"         # search by keyword
 ```
 
-Browse the full catalog: **[x402.wtf/skills](https://x402.wtf/skills)** · **[x402.wtf/skills](https://x402.wtf/skills)**
+Browse the full catalog: **[x402.wtf/skills](https://x402.wtf/skills)**
 
 ---
 
@@ -54,36 +55,26 @@ Browse the full catalog: **[x402.wtf/skills](https://x402.wtf/skills)** · **[x4
 
 Full perpetuals trading stack for Phoenix/Vulcan. **Always load `vulcan` first** — it is the runtime contract, safety gate, and live-launch preflight for all other vulcan-* skills.
 
-```
-╔══════════════════════════════════════════════════════════════════════════╗
-║  V U L C A N   P E R P S   S K I L L   P A C K                         ║
-╠═════════════════════════════╦════════════════════════════════════════════╣
-║  ENTRY POINT                ║                                            ║
-║  vulcan                     ║  LOAD FIRST — contract · safety · preflight║
-║  vulcan-quickstart          ║  5-minute onboarding path                  ║
-║  vulcan-onboarding          ║  full setup walkthrough                    ║
-╠═════════════════════════════╬════════════════════════════════════════════╣
-║  EXECUTION                  ║                                            ║
-║  vulcan-trade-execution     ║  market / limit / IOC orders               ║
-║  vulcan-execution-modes     ║  paper · dry-run · confirm · auto          ║
-║  vulcan-twap-execution      ║  time-weighted avg price splitting         ║
-║  vulcan-grid-trading        ║  grid strategy + auto rebalance            ║
-╠═════════════════════════════╬════════════════════════════════════════════╣
-║  INTELLIGENCE               ║                                            ║
-║  vulcan-market-intel        ║  OI · funding · mark price · basis         ║
-║  vulcan-technical-analysis  ║  TA indicators + chart pattern recognition ║
-║  vulcan-ta-strategy         ║  strategy builder from TA signals          ║
-║  vulcan-portfolio-intel     ║  position summary · P&L · exposure         ║
-╠═════════════════════════════╬════════════════════════════════════════════╣
-║  RISK & OPS                 ║                                            ║
-║  vulcan-risk-management     ║  max drawdown · position sizing · kill     ║
-║  vulcan-lot-size-calculator ║  position sizing math + Kelly criterion    ║
-║  vulcan-margin-operations   ║  deposit · withdraw · cross/isolated       ║
-║  vulcan-position-management ║  open · close · flip · scale               ║
-║  vulcan-tpsl-management     ║  TP/SL · trailing stop · bracket orders    ║
-║  vulcan-error-recovery      ║  failed tx · stuck position · reconnect    ║
-╚═════════════════════════════╩════════════════════════════════════════════╝
-```
+| Skill | Purpose |
+| --- | --- |
+| `vulcan` | ENTRY POINT — load first; runtime contract + safety gate |
+| `vulcan-quickstart` | 5-minute onboarding path |
+| `vulcan-onboarding` | full setup walkthrough |
+| `vulcan-trade-execution` | market / limit / IOC orders |
+| `vulcan-execution-modes` | paper · dry-run · confirm · auto |
+| `vulcan-twap-execution` | time-weighted avg price splitting |
+| `vulcan-grid-trading` | grid strategy + auto rebalance |
+| `vulcan-market-intel` | OI · funding · mark price · basis |
+| `vulcan-technical-analysis` | TA indicators + chart pattern recognition |
+| `vulcan-ta-strategy` | strategy builder from TA signals |
+| `vulcan-portfolio-intel` | position summary · P&L · exposure |
+| `vulcan-risk-management` | max drawdown · position sizing · kill |
+| `vulcan-lot-size-calculator` | position sizing math + Kelly criterion |
+| `vulcan-margin-operations` | deposit · withdraw · cross/isolated |
+| `vulcan-position-management` | open · close · flip · scale |
+| `vulcan-tpsl-management` | TP/SL · trailing stop · bracket orders |
+| `vulcan-error-recovery` | failed tx · stuck position · reconnect |
+| `vulcan-skills-index` | index for the bundled Vulcan pack |
 
 ---
 
@@ -91,24 +82,19 @@ Full perpetuals trading stack for Phoenix/Vulcan. **Always load `vulcan` first**
 
 Phoenix/Imperial CLOB perps routing. **Always load `imperial` first.**
 
-```
-╔══════════════════════════════════════════════════════════════════════════╗
-║  I M P E R I A L   P E R P S   S K I L L   P A C K                     ║
-╠═════════════════════════════╦════════════════════════════════════════════╣
-║  imperial                   ║  LOAD FIRST — routing · safety rules       ║
-╠═════════════════════════════╬════════════════════════════════════════════╣
-║  imperial-trade-execution   ║  Phoenix CLOB order placement              ║
-║  imperial-execution-modes   ║  execution strategy selection              ║
-║  imperial-twap-execution    ║  TWAP order splitting                      ║
-║  imperial-grid-trading      ║  grid strategy on Phoenix                  ║
-║  imperial-market-intel      ║  market depth · OI · funding rate          ║
-║  imperial-portfolio-intel   ║  portfolio overview + analytics            ║
-║  imperial-risk-management   ║  risk gates + position sizing rules        ║
-║  imperial-margin-operations ║  margin deposit + withdrawal               ║
-║  imperial-position-management ║  position open / close / scale           ║
-║  imperial-tpsl-management   ║  take profit + stop loss management        ║
-╚═════════════════════════════╩════════════════════════════════════════════╝
-```
+| Skill | Purpose |
+| --- | --- |
+| `imperial` | ENTRY POINT — load first; routing + safety rules |
+| `imperial-trade-execution` | Phoenix CLOB order placement |
+| `imperial-execution-modes` | execution strategy selection |
+| `imperial-twap-execution` | TWAP order splitting |
+| `imperial-grid-trading` | grid strategy on Phoenix |
+| `imperial-market-intel` | market depth · OI · funding rate |
+| `imperial-portfolio-intel` | portfolio overview + analytics |
+| `imperial-risk-management` | risk gates + position sizing rules |
+| `imperial-margin-operations` | margin deposit + withdrawal |
+| `imperial-position-management` | position open / close / scale |
+| `imperial-tpsl-management` | take profit + stop loss management |
 
 ---
 
@@ -127,7 +113,31 @@ DFlow spot trading, Kalshi prediction markets, and Phantom wallet.
 | `dflow-platform-fees` | DFlow fee calculation |
 | `dflow-proof-kyc` | DFlow KYC proof generation |
 
-Also: `dflow-docs` (protocol docs), `dflow-phantom-connect-skill` (alt variant), `dflow-skills` (pack index)
+Also: `dflow-docs` (protocol docs), `dflow-phantom-connect` (alt variant).
+
+---
+
+## 🪐 DeFi — Jupiter Pack (1 skill)
+
+| Skill | Purpose |
+| --- | --- |
+| `jupiter` | Jupiter Swap V2, Lend, Trigger, Recurring, tokens-price — combined with Helius Sender |
+
+---
+
+## 🏴‍☠️ DeFi — Phantom Pack (1 skill)
+
+| Skill | Purpose |
+| --- | --- |
+| `phantom` | Phantom Connect SDK (browser / React / React Native) — token gating, NFT minting, payments, secure frontend |
+
+---
+
+## 📊 DeFi — OKX Pack (1 skill)
+
+| Skill | Purpose |
+| --- | --- |
+| `okx` | OKX DEX aggregation, smart money signals, trending rankings, meme token analysis |
 
 ---
 
@@ -164,22 +174,50 @@ pump.fun skills/
 
 ---
 
-## 🪙 Solana DeFi Pack
+## ⛓️ Solana Protocol Pack (2 skills)
 
-| Skill | Purpose | Link |
-| --- | --- | --- |
-| `solana-clawd` | Solana Clawd core skill | [x402.wtf](https://x402.wtf) |
-| `solana-clawd-agentic-commerce` | x402 commerce + payment flows | [x402.wtf](https://x402.wtf) |
-| `solana-dev-skill-main` | end-to-end Solana dev (Jan 2026) | — |
-| `solana-formal-verification` | Solana program formal verification | — |
-| `dex-screener-scanner` | DexScreener token scanning | — |
-| `phantom-wallet-mcp` | Phantom wallet MCP integration | — |
-| `clawdex` | ClawdEx DEX persona | — |
-| `gateway-node-ops` | x402 gateway node ops | [x402.wtf/gateway](https://x402.wtf/gateway) |
-| `swarm-orchestrator` | multi-agent swarm coordination | — |
-| `percolator-bounty` | bounty routing + payout automation | — |
-| `ore-master 2` | ORE v3 mining agent | — |
-| `model-usage` | model cost + usage tracking | — |
+| Skill | Purpose |
+| --- | --- |
+| `svm` | SVM expert — accounts, consensus, execution, programs, SPL Token / Token-2022 |
+| `solana-dev` | End-to-end Solana dev (Jan 2026) — `@solana/kit` v5, framework-kit, Anchor + Pinocchio, LiteSVM/Mollusk, Codama |
+
+---
+
+## 🪪 Identity & Auth Pack (4 skills)
+
+| Skill | Purpose |
+| --- | --- |
+| `agent-arena` | On-chain agent identity (Metaplex Core NFTs) — discovery, A2A + MCP cards, $CLAWD reputation |
+| `agent-auth` | SIWS, CAAP/1.0 attestation, Phala TEE, Clerk bridge, $CLAWD subscription tiers |
+| `pay` | User-authorized paid API access via x402/HTTP 402 |
+| `clawd-guard-secrets` | Mandatory secrets-sentinel: `.gitignore` patterns, Brown Alert Protocol |
+
+---
+
+## ⛏️ Mining Pack (1 skill)
+
+| Skill | Purpose |
+| --- | --- |
+| `ore-master` | ORE v3 mining agent — board deploy, automation, claim ORE + SOL, admin ops |
+
+---
+
+## 🪙 Solana DeFi Pack (12 skills)
+
+| Skill | Purpose |
+| --- | --- |
+| `solana-clawd` | Solana Clawd core skill |
+| `solana-clawd-agentic-commerce` | x402 commerce + payment flows |
+| `solana-formal-verification` | Lean 4 proof-driven formal verification |
+| `dex-screener-scanner` | DexScreener token scanning |
+| `phantom-wallet-mcp` | Phantom wallet MCP integration |
+| `clawdex` | ClawdEx DEX persona |
+| `gateway-node-ops` | x402 gateway node ops |
+| `swarm-orchestrator` | multi-agent swarm coordination |
+| `percolator-bounty` | bounty routing + payout automation |
+| `nemo-clawd` | nemoClawd — Grok multi-agent trading engine |
+| `model-usage` | model cost + usage tracking |
+| `swarm-orchestrator` | multi-agent swarm coordination |
 
 ---
 
@@ -196,10 +234,11 @@ pump.fun skills/
 | `session-logs` | search + analyze prior session logs with jq |
 | `clawdhub` | ClawdHub CLI — search, install, update, publish skills |
 | `coding-agent` | general coding agent patterns + best practices |
+| `greptile` | AI code reviews via Greptile — PR reviews, codebase graphs |
 
 ---
 
-## 🎙 Media & AI (15 skills)
+## 🎙 Media & AI (21 skills)
 
 | Skill | Purpose |
 | --- | --- |
@@ -222,6 +261,10 @@ pump.fun skills/
 | `nano-pdf` | PDF extraction + parsing |
 | `summarize` | document summarization |
 | `songsee` | song recognition (Shazam-style) |
+| `sonoscli` | Sonos speaker control |
+| `spotify-player` | Spotify playback control |
+| `openhue` | Philips Hue smart lighting |
+| `blucli` | Bluetooth device management |
 
 ---
 
@@ -255,17 +298,6 @@ pump.fun skills/
 
 ---
 
-## 🎵 Audio & Entertainment (4 skills)
-
-| Skill | Purpose |
-| --- | --- |
-| `spotify-player` | Spotify playback control |
-| `sonoscli` | Sonos speaker control |
-| `blucli` | Bluetooth device management |
-| `openhue` | Philips Hue smart lighting |
-
----
-
 ## 🌐 Local & Web Services (5 skills)
 
 | Skill | Purpose |
@@ -278,7 +310,7 @@ pump.fun skills/
 
 ---
 
-## 🔧 Utilities & System (6 skills)
+## 🔧 Utilities & System (10 skills)
 
 | Skill | Purpose |
 | --- | --- |
@@ -290,6 +322,8 @@ pump.fun skills/
 | `UltraThink-SKill` | deep reasoning + ultra-thinking patterns |
 | `agent-auth` | Solana agent identity — SIWS, CAAP attestation, TEE, CLAWD token gates |
 | `pay` | user-authorized paid API access via x402/HTTP 402 (search, scrape, AI, and more) |
+| `clawd-guard-secrets` | mandatory secrets sentinel for every Solana developer |
+| `bluebubbles` | BlueBubbles external channel plugin builder |
 
 ---
 
@@ -297,18 +331,26 @@ pump.fun skills/
 
 ```
 ╔══════════════════════════════════════════════════════════════════════════╗
-║  140+ SKILLS  ·  x402.wtf/skills  ·  x402.wtf/skills             ║
+║  144 SKILLS  ·  x402.wtf/skills                                          ║
 ╠════════════════════════╦═════════════════════════════════════════════════╣
 ║  PERPS (29)            ║  vulcan × 18  ·  imperial × 11                 ║
 ╠════════════════════════╬═════════════════════════════════════════════════╣
-║  DEFI (42)             ║  dflow × 8  ·  pump.fun × 23  ·  solana × 6+  ║
-║                        ║  phantom-wallet-mcp · clawdex · ore-master     ║
-║                        ║  gateway-node-ops · swarm-orchestrator          ║
+║  DEFI / SOLANA (38)    ║  dflow × 8 · pump.fun × 23 · jupiter · phantom║
+║                        ║  okx · svm · solana-dev                       ║
 ╠════════════════════════╬═════════════════════════════════════════════════╣
-║  DEV TOOLS (9)         ║  github · tmux · oracle · skill-creator        ║
-║                        ║  mcporter · claude-code · clawdhub · session   ║
+║  IDENTITY / AUTH (4)   ║  agent-arena · agent-auth · pay · guard        ║
 ╠════════════════════════╬═════════════════════════════════════════════════╣
-║  MEDIA/AI (20)         ║  whisper × 2 · image-gen · tts · voice        ║
+║  MINING (1)            ║  ore-master                                    ║
+╠════════════════════════╬═════════════════════════════════════════════════╣
+║  SOLANA / INFRA (12)   ║  solana-clawd × 2 · clawdex · nemo-clawd      ║
+║                        ║  swarm-orchestrator · gateway · percolator     ║
+║                        ║  phantom-wallet-mcp · model-usage              ║
+╠════════════════════════╬═════════════════════════════════════════════════╣
+║  DEV TOOLS (10)        ║  github · tmux · oracle · skill-creator        ║
+║                        ║  mcporter · claude-code · clawdhub             ║
+║                        ║  session-logs · coding-agent · greptile         ║
+╠════════════════════════╬═════════════════════════════════════════════════╣
+║  MEDIA / AI (21)       ║  whisper × 2 · image-gen · tts · voice        ║
 ║                        ║  gemini × 3 · veo-video · nano-banana × 2     ║
 ║                        ║  video-frames · camsnap · gifgrep · nano-pdf   ║
 ╠════════════════════════╬═════════════════════════════════════════════════╣
@@ -316,14 +358,32 @@ pump.fun skills/
 ╠════════════════════════╬═════════════════════════════════════════════════╣
 ║  PRODUCTIVITY (8)      ║  notion · obsidian · bear · apple × 2 · trello║
 ╠════════════════════════╬═════════════════════════════════════════════════╣
-║  AUDIO/ENT (4)         ║  spotify · sonoscli · blucli · openhue        ║
+║  AUDIO/ENT (3)         ║  spotify · sonoscli · blucli                   ║
 ╠════════════════════════╬═════════════════════════════════════════════════╣
 ║  LOCAL/WEB (5)         ║  food-order · ordercli · goplaces · weather   ║
 ╠════════════════════════╬═════════════════════════════════════════════════╣
-║  UTILITIES (8)         ║  1password · eightctl · peekaboo · UltraThink ║
-║                        ║  agent-auth · pay                              ║
+║  UTILITIES (10)        ║  1password · eightctl · peekaboo · UltraThink ║
+║                        ║  agent-auth · pay · clawd-guard               ║
 ╚════════════════════════╩═════════════════════════════════════════════════╝
 ```
+
+---
+
+## MCP Servers Bundled
+
+The plugin auto-starts the following MCP servers (defined in `.mcp.json`):
+
+| Server | Type | Purpose |
+| --- | --- | --- |
+| `helius` | stdio (local) | Helius RPC, DAS, Sender, Webhooks, LaserStream, Wallet API |
+| `clawd-code` | stdio (local root bridge) | Clawd Code CLI via `node ../../src/index.mjs legacy` — code, trade, research, image, voice |
+| `pump-mcp` | stdio (local root bridge) | Pump protocol via `node ../../src/index.mjs mcp` — bonding curves, AMM, fees, 53 tools |
+| `phoenix-rise` | http | Phoenix perpetuals orderbook + funding data |
+| `DFlow` | http | DFlow trading + prediction markets + KYC |
+| `zkcompression` | http | ZK compression on Solana |
+| `onchainos` | stdio (npm) | OKX DEX aggregation, smart money, market data |
+| `phantom-mcp` | stdio (npm) | Phantom wallet ops across Solana / Ethereum / Bitcoin / Sui |
+| `jupiter-mcp` | http | Jupiter swaps + token data |
 
 ---
 
@@ -356,7 +416,7 @@ examples:
 EOF
 ```
 
-Publish to the catalog: **[x402.wtf/skills](https://x402.wtf/skills)** · **[x402.wtf/skills](https://x402.wtf/skills)**
+Publish to the catalog: **[x402.wtf/skills](https://x402.wtf/skills)**
 
 ---
 
@@ -365,10 +425,10 @@ Publish to the catalog: **[x402.wtf/skills](https://x402.wtf/skills)** · **[x40
 ```
   ╔═════════════════════════════════════════════════════════════════╗
   ║  🦞  The shell molts. The skills compound.                     ║
-  ║      x402.wtf/skills  ·  x402.wtf/skills  ·  MIT       ║
+  ║      x402.wtf/skills  ·  MIT                                   ║
   ╚═════════════════════════════════════════════════════════════════╝
 ```
 
-*[x402.wtf](https://x402.wtf) · [x402.wtf](https://x402.wtf) · [github.com/solizardking/solana-clawd](https://github.com/solizardking/solana-clawd)*
+*[x402.wtf](https://x402.wtf) · [x402.wtf](https://x402.wtf) · local install*
 
 </div>

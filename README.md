@@ -66,6 +66,8 @@ node src/index.mjs grok --prompt "show me SOL perps orderbook depth"
 node src/index.mjs mcp --http
 ```
 
+`clawd mcp` currently has one runtime constraint in this repo: the installed MCP SDK path is not compatible with `node v25.x`. Use Node `18.x` through `22.x` when starting `mcp-server`.
+
 ## Environment
 
 Common variables used across the repo:
@@ -88,6 +90,10 @@ Recommended config files:
 - `~/.clawd/.env` for root and `v3`
 - `~/.clawd-code/.env` for `clawd-code`
 - local project `.env` for repo-specific overrides
+
+`clawd-code` now reads both `~/.clawd/.env` and `~/.clawd-code/.env`, so the
+standalone CLI and the root `clawd` launcher can share provider keys and RPC
+configuration without duplicating every setting.
 
 ## Scripts
 

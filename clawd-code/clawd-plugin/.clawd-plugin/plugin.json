@@ -1,7 +1,7 @@
 {
   "name": "clawd-code",
-  "description": "Build on Solana with Clawd Code — live blockchain tools, expert coding patterns, perpetuals trading, x402 payments, and autonomous agent commerce",
-  "version": "1.0.0",
+  "description": "Build on Solana with Clawd Code — 144-skill catalog covering live blockchain tools, perpetuals trading, x402 payments, agent identity, DeFi (Jupiter, DFlow, OKX, Phantom, pump.fun), mining (ORE v3), and autonomous agent commerce. Bundled MCP servers: Helius, DFlow, Phoenix, zkcompression, onchainos, phantom-mcp, jupiter-mcp, pump-mcp, and the Clawd Code CLI itself.",
+  "version": "1.1.0",
   "author": {
     "name": "Clawd",
     "url": "https://x402.wtf"
@@ -9,5 +9,39 @@
   "homepage": "https://x402.wtf",
   "repository": "https://open-clawd.local/solana-clawd",
   "license": "MIT",
-  "keywords": ["solana", "blockchain", "rpc", "nft", "defi", "web3", "clawd", "perpetuals", "trading", "x402", "phoenix", "vulcan"]
+  "skills_count": 146,
+  "skill_categories": [
+    "perps (29) — vulcan x18, imperial x11",
+    "defi/solana (38) — dflow x8, pump.fun x23, jupiter, phantom, okx, svm, solana-dev",
+    "identity/auth (4) — agent-arena, agent-auth, pay, clawd-guard-secrets",
+    "mining (1) — ore-master",
+    "solana/infra (12) — solana-clawd x2, clawdex, nemo-clawd, swarm-orchestrator, gateway, percolator, phantom-wallet-mcp, model-usage",
+    "dev tools (10) — github, tmux, oracle, skill-creator, mcporter, claude-code, clawdhub, session-logs, coding-agent, greptile",
+    "media/ai (21) — whisper x2, image-gen, tts, voice, gemini x3, veo-video, nano-banana x2, video-frames, camsnap, gifgrep, nano-pdf, sag, summarize, songsee, sonoscli, spotify, openhue, blucli",
+    "messaging (8) — slack, discord, bluebubbles, imsg, himalaya, wacli, bird, blogwatcher",
+    "productivity (8) — notion, obsidian, bear, apple-notes, apple-reminders, things-mac, trello, gog",
+    "local/web (5) — food-order, ordercli, goplaces, local-places, weather",
+    "utilities (10) — 1password, eightctl, peekaboo, sponge-wallet, model-usage, UltraThink-SKill, agent-auth, pay, clawd-guard-secrets, bluebubbles"
+  ],
+  "keywords": [
+    "solana",
+    "blockchain",
+    "rpc",
+    "nft",
+    "defi",
+    "web3",
+    "clawd",
+    "perpetuals",
+    "trading",
+    "x402",
+    "phoenix",
+    "vulcan",
+    "jupiter",
+    "dflow",
+    "okx",
+    "phantom",
+    "pump",
+    "ore",
+    "skills"
+  ]
 }

@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'fs';
 import { homedir } from 'os';
 import { join, resolve } from 'path';
 
+const SHARED_CONFIG_ENV_FILE = join(homedir(), '.clawd', '.env');
 const CONFIG_ENV_FILE = join(homedir(), '.clawd-code', '.env');
 const LOCAL_ENV_FILE = resolve(process.cwd(), '.env');
 
@@ -36,8 +37,9 @@ export function parseEnvFile(path: string): Record<string, string> {
 
 export function loadClawdEnv(): Record<string, string> {
   const localEnv = parseEnvFile(LOCAL_ENV_FILE);
+  const sharedConfigEnv = parseEnvFile(SHARED_CONFIG_ENV_FILE);
   const configEnv = parseEnvFile(CONFIG_ENV_FILE);
-  const merged: Record<string, string> = { ...localEnv, ...configEnv };
+  const merged: Record<string, string> = { ...localEnv, ...sharedConfigEnv, ...configEnv };
 
   for (const [key, value] of Object.entries(process.env)) {
     if (value !== undefined) {

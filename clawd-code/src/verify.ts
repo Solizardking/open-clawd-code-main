@@ -123,11 +123,12 @@ export class EnvironmentVerifier {
   private checkConfigFile(): void {
     const envPath = join(homedir(), '.clawd-code', '.env');
     const exists = existsSync(envPath);
+    const sharedExists = existsSync(join(homedir(), '.clawd', '.env'));
     this.results.push({
-      name: 'Config file (~/.clawd-code/.env)',
-      ok: exists,
-      message: exists ? 'Config found' : 'Config not found',
-      remedy: !exists ? 'cp agents/clawd-code/.env.example ~/.clawd-code/.env' : undefined,
+      name: 'Config file (~/.clawd-code/.env or ~/.clawd/.env)',
+      ok: exists || sharedExists,
+      message: exists ? 'Using ~/.clawd-code/.env' : (sharedExists ? 'Using shared ~/.clawd/.env' : 'No config file found'),
+      remedy: (!exists && !sharedExists) ? 'cp clawd-code/.env.example ~/.clawd-code/.env' : undefined,
     });
   }
 

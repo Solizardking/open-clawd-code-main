@@ -21,11 +21,21 @@ clawd --plugin-dir ./clawd-code/clawd-plugin
 
 **Helius MCP Server** — auto-starts with the plugin. 10 routed tools covering DAS API, RPC, webhooks, streaming, wallet analysis, and docs.
 
-**Clawd Code MCP Server** — auto-starts the Clawd Code CLI as an MCP server for code generation, trading, research, images, and voice.
+**Clawd Code MCP Server** — in the monorepo, auto-starts through the root `clawd` launcher (`node ../../src/index.mjs legacy`) so package routing stays centralized.
 
 **Phoenix Rise MCP Server** — auto-starts for real-time perpetuals orderbook and funding rate data.
 
 **DFlow MCP Server** — auto-starts for trading API details, response schemas, and code examples.
+
+**zkCompression MCP Server** — auto-starts for ZK-compressed state on Solana.
+
+**OnchainOS MCP Server** — auto-starts the OKX DEX aggregator (`@onchainos/mcp-server`) for smart-money signals, trending rankings, and meme-token analysis.
+
+**Phantom MCP Server** — auto-starts the Phantom wallet MCP server for multi-chain wallet operations (Solana, Ethereum, Bitcoin, Sui).
+
+**Jupiter MCP Server** — auto-starts (HTTP) for swaps, token data, and routing.
+
+**Pump MCP Server** — in the monorepo, auto-starts through the root `clawd` launcher (`node ../../src/index.mjs mcp`) so the MCP runtime and its preflight checks are shared.
 
 ### Skills
 
@@ -51,6 +61,9 @@ XAI_API_KEY=your-xai-key
 HELIUS_API_KEY=your-helius-key
 SOLANA_RPC_URL=https://mainnet.helius-rpc.com/?api-key=your-helius-key
 ```
+
+`clawd-code` also reads `~/.clawd/.env`, which lets the standalone CLI and the
+root `clawd` launcher share provider keys and RPC settings.
 
 ## Usage
 

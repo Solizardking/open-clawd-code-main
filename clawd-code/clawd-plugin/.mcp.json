@@ -9,12 +9,12 @@
       }
     },
     "clawd-code": {
-      "command": "npx",
-      "args": ["@solana-clawd/clawd-code@latest"]
+      "command": "node",
+      "args": ["../../src/index.mjs", "legacy"]
     },
     "pump-mcp": {
       "command": "node",
-      "args": ["../../mcp-server/dist/index.js"],
+      "args": ["../../src/index.mjs", "mcp"],
       "env": {
         "SOLANA_RPC_URL": "${SOLANA_RPC_URL}",
         "HELIUS_API_KEY": "${HELIUS_API_KEY}"
@@ -31,6 +31,25 @@
     "zkcompression": {
       "type": "http",
       "url": "https://www.zkcompression.com/mcp"
+    },
+    "onchainos": {
+      "command": "npx",
+      "args": ["-y", "@onchainos/mcp-server"],
+      "env": {
+        "OKX_API_KEY": "${OKX_API_KEY}",
+        "SOLANA_RPC_URL": "${SOLANA_RPC_URL}"
+      }
+    },
+    "phantom-mcp": {
+      "command": "npx",
+      "args": ["-y", "@phantom/mcp-server"],
+      "env": {
+        "SOLANA_RPC_URL": "${SOLANA_RPC_URL}"
+      }
+    },
+    "jupiter-mcp": {
+      "type": "http",
+      "url": "https://mcp.jup.ag/v1"
     }
   }
 }
