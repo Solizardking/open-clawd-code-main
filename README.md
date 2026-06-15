@@ -99,11 +99,11 @@ This repo was just promoted from a loose collection of folders into a **unified 
 
 | # | File | Status | What it does |
 |---|---|---|---|
-| 1 | [`package.json`](./package.json) | **created** | Root npm-workspaces monorepo (`v2/`, `clawd-code/`, `clawd-grok/`), three bin aliases (`open-clawd`, `clawd`, `occ`), 12 monorepo scripts. |
-| 2 | [`README.md`](./README.md) | **rewritten** | This file — animated banner, code map, mermaid diagrams, work log. |
-| 3 | [`.gitignore`](./.gitignore) | **rewritten** | Comprehensive rules: Node, Python, ESP-IDF, Bun, IDE, agent state, secrets, keypairs, per-workspace. |
+| 1 | [`package.json`](./package.json) | **created + updated** | Root npm-workspaces monorepo (`v2/`, `clawd-code/`, `clawd-grok/`, `mcp-server/`), three bin aliases (`open-clawd`, `clawd`, `occ`), 17+ monorepo scripts. |
+| 2 | [`README.md`](./README.md) | **rewritten** | This file — animated banner, code map, mermaid diagrams, work log, full `core-ai` and `mcp-server` documentation. |
+| 3 | [`.gitignore`](./.gitignore) | **rewritten** | Comprehensive rules: Node, Python, ESP-IDF, Bun, IDE, agent state, secrets, keypairs, per-workspace incl. `mcp-server/`. |
 | 4 | [`CLAWD.md`](./CLAWD.md) | **created** | Monorepo Layer-A agent harness — workspace table, entry points, key table, behavior rules. |
-| 5 | [`install.sh`](./install.sh) | **created** | `chmod +x` bootstrap that installs v2 + clawd-code + clawd-grok, runs `npm install` at the root, then `node v2/test/test.mjs`. |
+| 5 | [`install.sh`](./install.sh) | **created + updated** | `chmod +x` bootstrap that installs v2 + clawd-code + clawd-grok + mcp-server, runs `npm install` at the root, then `node v2/test/test.mjs`. Flags: `--no-v2` / `--no-clawd-code` / `--no-clawd-grok` / `--no-mcp-server` / `--no-test`. |
 | 6 | [`src/index.mjs`](./src/index.mjs) | **preserved** | 3-line stub that re-exports `v2/src/index.mjs`. Now also the entry for the new root bins. |
 | 7 | [`v2/README.md`](./v2/README.md) | **augmented** | Added a monorepo-context blockquote at the top pointing back to the root. |
 
@@ -155,6 +155,18 @@ open-clawd-code-main/
 │   ├── scripts/                      ← compile-skills pipeline
 │   ├── AGENTS.md / CLAUDE.md / CLAWD.md
 │   └── package.json                  ← {"scripts":{"compile-skills":"npx tsx scripts/compile-skills.ts"}}
+│
+├── 📁 mcp-server/                    ← 🆕 @pump-fun/mcp-server (31 src files, 55 tools)
+│   ├── src/
+│   │   ├── index.ts / server.ts / types.ts / pump-sdk.ts
+│   │   ├── handlers/                 ← prompts.ts · resources.ts · tools.ts
+│   │   ├── prompts/index.ts          ← 5 guided prompts
+│   │   ├── resources/                ← address.ts · config.ts · keypair.ts · index.ts (4 surfaces)
+│   │   ├── tools/                    ← amm · analytics · fees · metadata · quoting
+│   │   │                              social-fees · token-incentives · trading · wallet (55 tools)
+│   │   └── utils/                    ← formatting.ts · validation.ts
+│   ├── dist/                         ← pre-built JS + .d.ts + sourcemaps
+│   └── package.json                  ← {"bin":{"pump-mcp":"dist/index.js"}, "scripts":{"build":"tsc","start:http":...}}
 │
 ├── 📜 CONSTITUTION.md                ← 🆕 Clawd Constitution (CC0, 106 lines)
 ├── 📜 CLAWD copy.md                  ← 🆕 Clawd Agent Harness (185 lines, six-law harness)
@@ -230,13 +242,14 @@ open-clawd-code-main/
 | `v2/` | **73** | Node ESM `.mjs` | Node ≥ 18 | 2.0.0 |
 | `clawd-code/` | **19** | TypeScript `.ts` | Node ≥ 18 + `tsx` | 1.0.0 |
 | `clawd-grok/` | **146** | TypeScript `.ts`/`.tsx` | Bun ≥ 1.0 | 1.0.0 |
+| `mcp-server/` | **31** | TypeScript `.ts` | Node ≥ 18 (MCP) | 1.0.0 |
 | `core-ai/helius-cli/` | 1+ | TypeScript | Node + `bin` | 1.x |
 | `core-ai/helius-mcp/` | 1+ | TypeScript | Node MCP server | 1.x |
 | `core-ai/helius-cursor/` | 4 dirs | Markdown + assets | Cursor AI | — |
 | `core-ai/helius-plugin/` | skills/ | TypeScript | Clawd Code plugin | — |
 | `core-ai/helius-skills/` | 6 skills | Markdown + prompts | Clawd Code skills | — |
 | `.esp/esp-idf/` | (framework) | C / Python / CMake | xtensa toolchain | 5.5 |
-| **Total app code** | **240+** | — | — | — |
+| **Total app code** | **271+** | — | — | — |
 
 ---
 
@@ -478,15 +491,22 @@ idf.py build flash monitor
 | `npm run clawd-grok:dev` | Runs clawd-grok in dev mode via `bun`. |
 | `npm run clawd-grok:build` | Builds clawd-grok with TypeScript. |
 | `npm run clawd-grok:test` | Runs the vitest suite for clawd-grok. |
+| `npm run mcp-server:build` | Builds `@pump-fun/mcp-server` (TypeScript → dist). |
+| `npm run mcp-server:dev` | Runs mcp-server in dev mode via `tsx`. |
+| `npm run mcp-server:start` | Starts the mcp-server (stdio transport). |
+| `npm run mcp-server:http` | Starts the mcp-server (streamable HTTP transport). |
+| `npm run mcp-server:test` | Runs the mcp-server vitest suite. |
+| `npm run pump-mcp` | Launches the prebuilt `pump-mcp` CLI (`mcp-server/dist/index.js`). |
 | `npm run doctor` | Runs `/doctor` against the v2 CLI. |
 | `npm run version` | Prints the v2 version string. |
 
 Or run the bootstrap script:
 
 ```bash
-./install.sh              # install v2 only (default)
-./install.sh --full       # install v2 + clawd-code + clawd-grok
-./install.sh --no-test    # install but skip the test suites
+./install.sh                 # install v2 + mcp-server only (default)
+./install.sh --full          # install v2 + clawd-code + clawd-grok + mcp-server
+./install.sh --no-mcp-server # skip the mcp-server install
+./install.sh --no-test       # install but skip the test suites
 ```
 
 ---
@@ -730,9 +750,14 @@ Open Clawd ships the `/perps` workflow as analysis and paper-trading scaffolding
 - [`v2/README.md`](./v2/README.md) — Open Clawd v2 technical guide
 - [`v2/src/index.mjs`](./v2/src/index.mjs) — v2 entry point
 - [`CLAWD.md`](./CLAWD.md) — Monorepo agent harness
+- [`CLAWD copy.md`](./CLAWD%20copy.md) — Clawd Agent Harness Constitution (six-law, 185 lines)
+- [`CONSTITUTION.md`](./CONSTITUTION.md) — Clawd Constitution (CC0, 106 lines)
 - [`clawd-code/CLAWD.md`](./clawd-code/CLAWD.md) — Clawd Code harness
 - [`clawd-code/clawd.json`](./clawd-code/clawd.json) — Clawd Code agent identity card
 - [`clawd-grok/AGENTS.md`](./clawd-grok/AGENTS.md) — Clawd Grok instructions
+- [`core-ai/README.md`](./core-ai/README.md) — Helius companion stack
+- [`core-ai/CLAWD.md`](./core-ai/CLAWD.md) — Helius companion harness
+- [`mcp-server/README.md`](./mcp-server/README.md) — @pump-fun/mcp-server (55 tools)
 - [`docs/adr/ADR-001-open-clawd-v2.md`](./docs/adr/ADR-001-open-clawd-v2.md) — v2 direction ADR
 
 ---
@@ -766,7 +791,7 @@ Open Clawd ships the `/perps` workflow as analysis and paper-trading scaffolding
 
 ---
 
-## 🦞 Keymap (the eight claws + Helius grip)
+## 🦞 Keymap (the claws · Helius grip · Pump reach)
 
 | # | Claw | Module | What it controls |
 |---|---|---|---|
@@ -782,10 +807,13 @@ Open Clawd ships the `/perps` workflow as analysis and paper-trading scaffolding
 | 10 | ◥ | `core-ai/helius-skills/` | 6 skills: helius · dflow · jupiter · okx · phantom · svm |
 | 11 | ◢ | `core-ai/helius-cli/` | CLI for managing Helius accounts |
 | 12 | ◣ | `core-ai/helius-plugin/` | Clawd Code plugin bundle — auto-MCP + skills |
+| 13 | ◢ | `mcp-server/src/server.ts` | `@pump-fun/mcp-server` — 55 Pump SDK tools + 4 resources + 5 prompts |
+| 14 | ◥ | `mcp-server/src/tools/` | Pump tool domains: amm · analytics · fees · quoting · trading · wallet |
+| 15 | ◣ | `mcp-server/src/handlers/` | prompts.ts · resources.ts · tools.ts — request dispatch |
 
 ---
 
-## 🦞 Where to look first (6-pane dashboard)
+## 🦞 Where to look first (8-pane dashboard)
 
 ```
  ┌─────────────────────┬─────────────────────┐
@@ -796,20 +824,28 @@ Open Clawd ships the `/perps` workflow as analysis and paper-trading scaffolding
  │  v2/README.md       │  clawd-plugin/      │
  │  73 .mjs files      │  19 .ts files       │
  ├─────────────────────┼─────────────────────┤
- │  clawd-grok         │  core-ai (Helius)   │
+ │  clawd-grok         │  mcp-server         │
  │  ──────────────     │  ──────────────     │
- │  clawd-grok/src/    │  helius-cli/        │
- │  index.ts           │  helius-mcp/        │
- │  146 .ts/.tsx       │  helius-skills/     │
- │  Bun runtime        │  helius-plugin/     │
- │                     │  helius-cursor/     │
+ │  clawd-grok/src/    │  src/index.ts       │
+ │  index.ts           │  src/server.ts      │
+ │  146 .ts/.tsx       │  src/handlers/      │
+ │  Bun runtime        │  src/tools/ (55)    │
+ │                     │  31 .ts files       │
  ├─────────────────────┼─────────────────────┤
- │  .esp firmware      │  constitution       │
+ │  core-ai (Helius)   │  .esp firmware      │
  │  ──────────────     │  ──────────────     │
- │  .esp/esp-idf/      │  CONSTITUTION.md    │
- │  v5.5 framework     │  CLAWD copy.md      │
- │  .esp/tools/        │  6-law harness      │
- │  python venv        │  CC0 licensed       │
+ │  helius-cli/        │  .esp/esp-idf/      │
+ │  helius-mcp/        │  v5.5 framework     │
+ │  helius-skills/     │  .esp/tools/        │
+ │  helius-plugin/     │  python venv        │
+ │  helius-cursor/     │  xtensa toolchain   │
+ ├─────────────────────┼─────────────────────┤
+ │  constitution       │  docs               │
+ │  ──────────────     │  ──────────────     │
+ │  CONSTITUTION.md    │  docs/adr/          │
+ │  CLAWD copy.md      │  ADR-001 v2         │
+ │  6-law harness      │  monorepo promoted  │
+ │  CC0 licensed       │  on this branch     │
  └─────────────────────┴─────────────────────┘
 ```
 
@@ -817,7 +853,7 @@ Open Clawd ships the `/perps` workflow as analysis and paper-trading scaffolding
 
 ## 🦞 Helius Companion (core-ai/)
 
-The `core-ai/` workspace is a **Helius companion stack** — the live Solana infrastructure, MCP server, and Clawd Code skills that the v2 surface talks to at runtime.
+The `core-ai/` workspace is a **Helius companion stack** — the live Solana infrastructure, MCP server, and Clawd Code skills that the v2 surface talks to at runtime. It includes `core-ai/helius-mcp/`, a 10-tool MCP server.
 
 | Package | What it is | Run with |
 |---|---|---|
@@ -843,6 +879,49 @@ JSON
 cd clawd-code
 npx tsx src/cli.ts --plugin-dir ../core-ai/helius-plugin
 ```
+
+---
+
+## 🦞 Pump Companion (mcp-server/)
+
+The `mcp-server/` workspace is the **Pump.fun MCP companion** — the model-context-protocol server that exposes the entire Pump SDK to any MCP client. It ships 55 tools, 4 resources, 5 prompts, and runs on stdio or streamable HTTP.
+
+| Surface | Count | What it covers |
+|---|---:|---|
+| **Tools** | **55** | Wallet utilities · Pump quotes · transaction builders · fee sharing · analytics · AMM · metadata · incentives |
+| **Resources** | **4** | Program IDs · SDK configuration · generated keypair public views · address inspection |
+| **Prompts** | **5** | Token launch · buy flow · fee sharing setup · portfolio check · graduation check |
+| **Transports** | **2** | MCP stdio (desktop) · streamable HTTP (local / proxy) |
+| **Tool domains** | **9** | `amm` · `analytics` · `fees` · `metadata` · `quoting` · `social-fees` · `token-incentives` · `trading` · `wallet` |
+
+**Quick start (from monorepo root):**
+
+```bash
+# MCP-only setup — add to .clawd/settings.json:
+cat >> .clawd/settings.json <<'JSON'
+{
+  "mcpServers": {
+    "helius": { "command": "npx", "args": ["helius-mcp@latest"] },
+    "pump-mcp": { "command": "node", "args": ["../../mcp-server/dist/index.js"] }
+  }
+}
+JSON
+```
+
+**Wire it into `clawd-code/.clawd-plugin/.mcp.json`:**
+
+```json
+{
+  "mcpServers": {
+    "pump-mcp": {
+      "command": "node",
+      "args": ["../../mcp-server/dist/index.js"]
+    }
+  }
+}
+```
+
+> Transaction-builder first: the server returns quotes, account data, signatures, or serialized instructions. A human wallet, trusted agent policy, or downstream transaction service must review, sign, and submit any onchain action.
 
 ---
 

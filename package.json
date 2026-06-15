@@ -2,12 +2,13 @@
   "name": "open-clawd",
   "version": "2.0.0",
   "private": true,
-  "description": "Open Clawd monorepo — Grok-first terminal coding agent with Solana perps, multi-provider routing, and embedded ESP-IDF tooling.",
+  "description": "Open Clawd monorepo — Grok-first terminal coding agent with Solana perps, multi-provider routing, MCP servers, and embedded ESP-IDF tooling.",
   "type": "module",
   "workspaces": [
     "v2",
     "clawd-code",
-    "clawd-grok"
+    "clawd-grok",
+    "mcp-server"
   ],
   "bin": {
     "open-clawd": "./src/index.mjs",
@@ -24,6 +25,12 @@
     "clawd-grok:dev": "cd clawd-grok && bun run dev",
     "clawd-grok:build": "cd clawd-grok && bun run build",
     "clawd-grok:test": "cd clawd-grok && bunx vitest run",
+    "mcp-server:build": "cd mcp-server && npm run build",
+    "mcp-server:dev": "cd mcp-server && npm run dev",
+    "mcp-server:start": "cd mcp-server && npm run start",
+    "mcp-server:http": "cd mcp-server && npm run start:http",
+    "mcp-server:test": "cd mcp-server && npm test",
+    "pump-mcp": "node ./mcp-server/dist/index.js",
     "test": "node ./v2/test/test.mjs",
     "doctor": "node ./src/index.mjs -p /doctor",
     "version": "node -e \"console.log(require('./v2/package.json').version)\""
@@ -38,6 +45,8 @@
     "blockchain",
     "perps",
     "phoenix",
+    "pump-fun",
+    "mcp",
     "lobster",
     "cli",
     "ai",

@@ -225,5 +225,12 @@ clawd-grok/dist/
 clawd-grok/.DS_Store
 clawd-grok/coverage/
 
+# mcp-server (@pump-fun/mcp-server)
+mcp-server/dist/
+mcp-server/.DS_Store
+mcp-server/node_modules/
+mcp-server/coverage/
+mcp-server/.env
+
 # docs
 docs/.DS_Store

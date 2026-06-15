@@ -18,6 +18,7 @@ set -euo pipefail
 INSTALL_V2=1
 INSTALL_CLAWD_CODE=1
 INSTALL_CLAWD_GROK=1
+INSTALL_MCP_SERVER=1
 RUN_TESTS=1
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -36,10 +37,11 @@ show_help() {
 # ─── Argument parsing ───────────────────────────────────────────────────
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --full)            INSTALL_V2=1; INSTALL_CLAWD_CODE=1; INSTALL_CLAWD_GROK=1; shift ;;
+    --full)            INSTALL_V2=1; INSTALL_CLAWD_CODE=1; INSTALL_CLAWD_GROK=1; INSTALL_MCP_SERVER=1; shift ;;
     --no-v2)           INSTALL_V2=0; shift ;;
     --no-clawd-code)   INSTALL_CLAWD_CODE=0; shift ;;
     --no-clawd-grok)   INSTALL_CLAWD_GROK=0; shift ;;
+    --no-mcp-server)   INSTALL_MCP_SERVER=0; shift ;;
     --no-test)         RUN_TESTS=0; shift ;;
     -h|--help)         show_help; exit 0 ;;
     *) echo "Unknown flag: $1" >&2; show_help; exit 1 ;;
@@ -99,6 +101,19 @@ if [[ "$INSTALL_CLAWD_GROK" -eq 1 ]]; then
   echo "── clawd-grok (Bun) ──"
   (cd "$ROOT_DIR/clawd-grok" && bun install)
   echo "✓ clawd-grok dependencies installed"
+fi
+
+# ─── Install mcp-server (@pump-fun/mcp-server) ───────────────────────
+if [[ "$INSTALL_MCP_SERVER" -eq 1 ]]; then
+  echo ""
+  echo "── mcp-server (@pump-fun/mcp-server, 55 tools) ──"
+  (cd "$ROOT_DIR/mcp-server" && npm install)
+  echo "✓ mcp-server dependencies installed"
+  if [[ -d "$ROOT_DIR/mcp-server/dist" ]]; then
+    echo "✓ mcp-server dist/ already present — ready for `npm run pump-mcp`"
+  else
+    echo "⚠ mcp-server dist/ missing — run `npm run mcp-server:build` to compile"
+  fi
 fi
 
 # ─── Optional: root workspaces (for the open-clawd / clawd / occ bins) ─

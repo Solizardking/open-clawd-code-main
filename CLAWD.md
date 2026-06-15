@@ -15,6 +15,8 @@ monorepo ships three runnable surfaces plus reference docs:
 | `v2/` | **Canonical Open Clawd v2** | Node.js Grok-first coding + Solana perps CLI. 25+ tools, MCP, hooks, skills, sessions, paper-first perps. | `node v2/src/index.mjs "prompt"` |
 | `clawd-code/` | **Clawd Code (TypeScript)** | `@solana-clawd/clawd-code` headless multi-mode agent (CODE / TRADE / RESEARCH / IMAGE / VOICE / REPL) with Cheshire Agent Arena. | `npx tsx clawd-code/src/cli.ts` |
 | `clawd-grok/` | **Clawd Grok (Bun)** | `clawd-grok` full Grok implementation with Phoenix DEX perpetuals, Telegram bridge, MCP, LSP, OpenTUI, and OpenClawd payments. | `bun run clawd-grok/src/index.ts` |
+| `mcp-server/` | **`@pump-fun/mcp-server`** | Pump.fun MCP server — 55 tools, 4 resources, 5 prompts, stdio + streamable HTTP. Exposes the entire Pump SDK to Claude Desktop, Cursor, VS Code, Clawdex, custom agents. | `npm run pump-mcp` |
+| `core-ai/` | **Helius companion stack** | 5 subpackages: `helius-cli` · `helius-mcp` (10 tools) · `helius-cursor` · `helius-plugin` · `helius-skills` (6 skills). | `cd core-ai && ./install.sh` |
 | `.esp/esp-idf/` | **ESP-IDF framework** | Embedded Clang/xtensa toolchain used for BitAxe, Orelane, and Solana signer firmware. | Standard `idf.py` flow. |
 | `.esp/tools/` | **ESP tools** | Cached Python virtualenv and tooling state for ESP-IDF. | Managed by `install.sh`. |
 | `docs/adr/` | **ADRs** | Architecture Decision Records. | Markdown. |
