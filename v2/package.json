@@ -1,11 +1,11 @@
 {
-  "name": "open-clawd",
+  "name": "open-clawd-v2",
   "version": "2.0.0",
   "description": "Open Clawd: a Grok-first blockchain coding and Solana perps CLI with lobster-grade terminal workflow.",
   "type": "module",
   "bin": {
-    "clawd": "src/index.mjs",
-    "occ": "src/index.mjs"
+    "clawd-v2": "src/index.mjs",
+    "occ-v2": "src/index.mjs"
   },
   "files": [
     "src/",

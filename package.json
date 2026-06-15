@@ -18,13 +18,16 @@
   "scripts": {
     "start": "node ./src/index.mjs",
     "clawd": "node ./src/index.mjs",
+    "v3": "node ./v3/src/index.mjs",
     "v2": "node ./v2/src/index.mjs",
     "v2:test": "cd v2 && node test/test.mjs",
     "clawd-code:build": "cd clawd-code && npm run build",
     "clawd-code:dev": "cd clawd-code && npm run dev",
+    "clawd-code:start": "cd clawd-code && npm run start",
     "clawd-grok:dev": "cd clawd-grok && bun run dev",
     "clawd-grok:build": "cd clawd-grok && bun run build",
     "clawd-grok:test": "cd clawd-grok && bunx vitest run",
+    "clawd-grok:start": "cd clawd-grok && bun run start",
     "mcp-server:build": "cd mcp-server && npm run build",
     "mcp-server:dev": "cd mcp-server && npm run dev",
     "mcp-server:start": "cd mcp-server && npm run start",
@@ -32,8 +35,8 @@
     "mcp-server:test": "cd mcp-server && npm test",
     "pump-mcp": "node ./mcp-server/dist/index.js",
     "test": "node ./v2/test/test.mjs",
-    "doctor": "node ./src/index.mjs -p /doctor",
-    "version": "node -e \"console.log(require('./v2/package.json').version)\""
+    "doctor": "node ./src/index.mjs verify",
+    "version": "node -e \"console.log(require('./v3/package.json').version)\""
   },
   "keywords": [
     "open-clawd",

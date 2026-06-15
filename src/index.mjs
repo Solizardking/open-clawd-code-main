@@ -1,3 +1,3 @@
 #!/usr/bin/env node
 
-import '../v2/src/index.mjs';
+import '../v3/src/index.mjs';

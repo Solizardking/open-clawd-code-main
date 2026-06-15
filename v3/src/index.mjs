@@ -19,6 +19,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { spawn } from 'child_process';
 import { resolveProvider } from './providers/index.mjs';
 import { LocalGallery } from './storage/gallery.mjs';
 
@@ -76,6 +77,52 @@ function getFlag(args, flag) {
     return idx !== -1 && args[idx + 1] ? args[idx + 1] : null;
 }
 
+function repoRoot() {
+    return path.resolve(import.meta.dirname, '../..');
+}
+
+function spawnInherit(command, args, cwd) {
+    return new Promise((resolve, reject) => {
+        const child = spawn(command, args, {
+            cwd,
+            stdio: 'inherit',
+            env: process.env,
+        });
+        child.on('error', reject);
+        child.on('close', (code) => resolve(code ?? 0));
+    });
+}
+
+async function runDelegatedRuntime(kind, args) {
+    const root = repoRoot();
+
+    if (kind === 'clawd-code') {
+        const pkgDir = path.join(root, 'clawd-code');
+        const builtEntry = path.join(pkgDir, 'dist', 'cli.js');
+        const sourceEntry = path.join(pkgDir, 'src', 'cli.ts');
+        if (fs.existsSync(builtEntry)) return spawnInherit('node', [builtEntry, ...args], pkgDir);
+        return spawnInherit('npx', ['tsx', sourceEntry, ...args], pkgDir);
+    }
+
+    if (kind === 'clawd-grok') {
+        const pkgDir = path.join(root, 'clawd-grok');
+        const builtEntry = path.join(pkgDir, 'dist', 'index.js');
+        const sourceEntry = path.join(pkgDir, 'src', 'index.ts');
+        if (fs.existsSync(builtEntry)) return spawnInherit('bun', [builtEntry, ...args], pkgDir);
+        return spawnInherit('bun', [sourceEntry, ...args], pkgDir);
+    }
+
+    if (kind === 'mcp-server') {
+        const pkgDir = path.join(root, 'mcp-server');
+        const builtEntry = path.join(pkgDir, 'dist', 'index.js');
+        const sourceEntry = path.join(pkgDir, 'src', 'index.ts');
+        if (fs.existsSync(builtEntry)) return spawnInherit('node', [builtEntry, ...args], pkgDir);
+        return spawnInherit('npx', ['tsx', sourceEntry, ...args], pkgDir);
+    }
+
+    throw new Error(`Unknown delegated runtime: ${kind}`);
+}
+
 // ─── Banner ───────────────────────────────────────────────────────────────────
 
 function printBanner() {
@@ -106,6 +153,9 @@ COMMANDS (alias-friendly):
   /models    List models / switch model
   /provider  Show or switch AI provider
   /gallery   Show image gallery status
+  legacy     Delegate to the original TypeScript clawd-code CLI
+  grok       Delegate to the Bun-based clawd-grok runtime
+  mcp        Start the Pump MCP server from this monorepo
   /help      Show this help
 
 EXAMPLES:
@@ -117,6 +167,9 @@ EXAMPLES:
   clawd image "cyberpunk Solana trading desk"
   clawd voice "Hello from Clawd"
   clawd repl
+  clawd legacy code "Build a Jupiter swap bot"
+  clawd grok --prompt "show me SOL perps orderbook depth"
+  clawd mcp --http
 
 OPTIONS:
   --provider <name>   xai | anthropic | openrouter | deepseek
@@ -188,6 +241,21 @@ function runVerify() {
 async function main() {
     loadEnv();
     const args = process.argv.slice(2);
+
+    if (args[0] === 'legacy' || args[0] === 'clawd-code') {
+        const code = await runDelegatedRuntime('clawd-code', args.slice(1));
+        process.exit(code);
+    }
+
+    if (args[0] === 'grok' || args[0] === 'clawd-grok') {
+        const code = await runDelegatedRuntime('clawd-grok', args.slice(1));
+        process.exit(code);
+    }
+
+    if (args[0] === 'mcp' || args[0] === 'pump-mcp') {
+        const code = await runDelegatedRuntime('mcp-server', args.slice(1));
+        process.exit(code);
+    }
 
     if (args.length === 0 || args.includes('--help') || args.includes('-h') || args[0] === '/help' || args[0] === 'help') {
         printUsage();
