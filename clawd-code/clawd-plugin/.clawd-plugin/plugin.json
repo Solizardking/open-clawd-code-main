@@ -7,7 +7,7 @@
     "url": "https://x402.wtf"
   },
   "homepage": "https://x402.wtf",
-  "repository": "https://github.com/Solizardking/solana-clawd",
+  "repository": "https://open-clawd.local/solana-clawd",
   "license": "MIT",
   "keywords": ["solana", "blockchain", "rpc", "nft", "defi", "web3", "clawd", "perpetuals", "trading", "x402", "phoenix", "vulcan"]
 }

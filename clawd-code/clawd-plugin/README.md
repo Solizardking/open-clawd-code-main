@@ -73,6 +73,6 @@ MIT. See [LICENSE](./LICENSE).
 
 ## Links
 
-- [Clawd Code on GitHub](https://github.com/Solizardking/solana-clawd/tree/main/clawd-code)
+- [Clawd Code source](./)
 - [x402 Protocol](https://x402.wtf)
 - [Helius Documentation](https://www.helius.dev/docs)

@@ -89,7 +89,7 @@ export class VoiceMode {
     } catch {
       console.log('\n[VOICE MODE] sag CLI not found');
       console.log('[VOICE MODE] Voice synthesis unavailable');
-      console.log('[VOICE MODE] Install sag: https://github.com/your-repo/sag');
+      console.log('[VOICE MODE] Install sag: see your local package manager');
     }
   }
 }

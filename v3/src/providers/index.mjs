@@ -220,7 +220,7 @@ export function createOpenRouterClient(apiKey, model) {
     const BASE = 'https://openrouter.ai/api/v1';
     const AUTH = {
         Authorization: `Bearer ${apiKey}`,
-        'HTTP-Referer': 'https://github.com/Solizardking/solana-clawd',
+        'HTTP-Referer': 'https://open-clawd.local',
         'X-Title': 'Open Clawd v3',
     };
     const defaultModel = model || process.env.OPENROUTER_FREE_MODEL || DEFAULT_OPENROUTER_MODEL;

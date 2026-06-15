@@ -10,7 +10,7 @@ running research/image/voice modes from one binary.
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Solizardking/solana-clawd/main/clawd-code/install.sh | sh
+curl -fsSL https://open-clawd.local/raw/clawd-code/install.sh | sh
 ```
 
 The installer checks for Node.js 18+, installs the `clawd-code` binary, and
@@ -19,7 +19,7 @@ creates `~/.clawd-code/.env` if one does not already exist.
 Manual install:
 
 ```bash
-git clone https://github.com/Solizardking/solana-clawd.git
+git clone https://open-clawd.local/solana-clawd.git
 cd solana-clawd/clawd-code
 cp .env.example ~/.clawd-code/.env
 npm install
