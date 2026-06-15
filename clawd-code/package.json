@@ -34,16 +34,15 @@
     "phoenix",
     "vulcan"
   ],
-  "homepage": "https://github.com/Solizardking/solana-clawd/tree/main/clawd-code#readme",
+  "homepage": "./README.md",
   "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Solizardking/solana-clawd.git",
+    "type": "local",
     "directory": "clawd-code"
   },
   "bugs": {
-    "url": "https://github.com/Solizardking/solana-clawd/issues"
+    "url": "https://open-clawd.local/issues"
   },
-  "author": "Solizardking",
+  "author": "Open Clawd",
   "license": "MIT",
   "dependencies": {},
   "devDependencies": {

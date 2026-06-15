@@ -937,7 +937,7 @@ JSON
 
         sharp claws · hard shell · paper first
 
-   🦞─────🠂  http://github.com/open-clawd  🠀─────🦞
+   🦞─────🠂  https://open-clawd.local  🠀─────🦞
 ```
 
 ```
