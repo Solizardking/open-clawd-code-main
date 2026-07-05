@@ -232,5 +232,21 @@ mcp-server/node_modules/
 mcp-server/coverage/
 mcp-server/.env
 
+# zk-router
+zk-router/.env
+zk-router/dist/
+zk-router/node_modules/
+zk-router/.DS_Store
+
+# clawdbot-go
+clawdbot-go/.env
+clawdbot-go/.env.local
+clawdbot-go/build/
+clawdbot-go/node_modules/
+clawdbot-go/.DS_Store
+clawdbot-go/openclawd-studio/node_modules/
+clawdbot-go/openclawd-studio/.next/
+clawdbot-go/openclawd-studio/.npm-cache/
+
 # docs
 docs/.DS_Store

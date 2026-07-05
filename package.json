@@ -8,7 +8,8 @@
     "v2",
     "clawd-code",
     "clawd-grok",
-    "mcp-server"
+    "mcp-server",
+    "zk-router"
   ],
   "bin": {
     "open-clawd": "./src/index.mjs",
@@ -34,6 +35,14 @@
     "mcp-server:http": "cd mcp-server && npm run start:http",
     "mcp-server:test": "cd mcp-server && npm test",
     "pump-mcp": "node ./mcp-server/dist/index.js",
+    "zk-router:build": "cd zk-router && npm run build",
+    "zk-router:dev": "cd zk-router && npm run dev",
+    "zk-router:start": "cd zk-router && npm run start",
+    "zk-router:test": "cd zk-router && npm test",
+    "clawdbot-go:build": "cd clawdbot-go && make build",
+    "clawdbot-go:tui": "cd clawdbot-go && make tui",
+    "clawdbot-go:studio": "cd clawdbot-go && make studio",
+    "clawdbot-go:all": "cd clawdbot-go && make all",
     "test": "node ./v2/test/test.mjs",
     "doctor": "node ./src/index.mjs verify",
     "version": "node -e \"console.log(require('./v3/package.json').version)\""

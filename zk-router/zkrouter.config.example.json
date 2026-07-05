@@ -1,0 +1,20 @@
+{
+  "port": 18800,
+  "host": "127.0.0.1",
+  "logLevel": "info",
+  "openRouterBaseUrl": "https://openrouter.ai/api/v1",
+  "openRouterInputOutputLoggingExpected": false,
+  "timeoutMs": 120000,
+  "tiers": {
+    "SIMPLE":  { "primary": "google/gemini-2.5-flash",     "fallback": ["deepseek/deepseek-chat", "openai/gpt-oss-120b:free"] },
+    "MEDIUM":  { "primary": "deepseek/deepseek-chat",      "fallback": ["anthropic/claude-haiku-4.5", "openai/gpt-4o-mini"] },
+    "COMPLEX": { "primary": "anthropic/claude-sonnet-4.5", "fallback": ["openai/gpt-4o-mini", "google/gemini-2.5-pro"] },
+    "REASONING": { "primary": "openai/o3",                "fallback": ["anthropic/claude-opus-4.5", "google/gemini-2.5-pro"] }
+  },
+  "agenticTiers": {
+    "SIMPLE":  { "primary": "anthropic/claude-haiku-4.5", "fallback": ["google/gemini-2.5-flash"] },
+    "MEDIUM":  { "primary": "moonshotai/kimi-k2.5-instruct", "fallback": ["deepseek/deepseek-chat", "anthropic/claude-haiku-4.5"] },
+    "COMPLEX": { "primary": "anthropic/claude-sonnet-4.5", "fallback": ["moonshotai/kimi-k2.5-instruct", "openai/gpt-4o-mini"] },
+    "REASONING": { "primary": "openai/o3",                "fallback": ["anthropic/claude-opus-4.5", "google/gemini-2.5-pro"] }
+  }
+}

@@ -1,0 +1,113 @@
+# zk-router — Fly.io app config
+#
+# One machine, shared-cpu-1x (256 MB) is enough for a router proxy.
+# Bump to dedicated-cpu-1x or shared-cpu-2x if you serve heavy traffic.
+# Persistent volume holds the Solana wallet, ZK journal, and Birth
+# receipts — all of those are stateful and must survive deploys.
+#
+# Run `fly launch --no-deploy` to create the app the first time, then
+# `fly deploy` from this directory.
+
+app = "clawdrouter-zk"
+primary_region = "ewr"
+
+kill_signal = "SIGINT"
+kill_timeout = "10s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  # Service config
+  CLAWDROUTER_PORT = "8402"
+  CLAWDROUTER_HOST = "0.0.0.0"
+  CLAWDROUTER_LOG_LEVEL = "info"
+  # OpenRouter Input & Output Logging is a workspace toggle. This declares
+  # expected-on posture and keeps traffic on the logging-eligible non-EU host.
+  OPENROUTER_INPUT_OUTPUT_LOGGING = "true"
+  CLAWDROUTER_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+  OPENROUTER_GEMINI_IMAGE = "google/gemini-3.1-flash-image"
+  OPENROUTER_GEMINI_IMAGE2 = "google/gemini-3-pro-image"
+  OPENROUTER_COHERE = "cohere/north-mini-code:free"
+  OPENROUTER_NVIDIA_FREE = "nvidia/nemotron-3-ultra-550b-a55b:free"
+  OPENROUTER_POOLSIDE_FREE = "poolside/laguna-m.1:free"
+  OPENROUTER_POOLSIDE_XS_FREE = "poolside/laguna-xs.2:free"
+  OPENROUTER_NVIDIA_SUPER_FREE = "nvidia/nemotron-3-super-120b-a12b:free"
+  OPENROUTER_GPT_FREE = "openai/gpt-oss-120b:free"
+  OPENROUTER_GEMMA_FREE = "google/gemma-4-31b-it:free"
+  OPENROUTER_NEMOTRON_NANO_FREE = "nvidia/nemotron-3-nano-30b-a3b:free"
+  # W&B Weave tracing is enabled when WANDB_API_KEY is set as a Fly secret.
+  WEAVE_PROJECT = "zk-router"
+  WEAVE_AGENT_NAME = "zk-router"
+  WEAVE_CAPTURE_CONTENT = "true"
+  WEAVE_MAX_CONTENT_CHARS = "200000"
+  # SolanaTracker keys and dedicated secure URLs should be set with fly secrets.
+  SOLANA_TRACKER_DATA_URL = "https://data.solanatracker.io"
+  SOLANA_TRACKER_DATASTREAM_URL = "wss://datastream.solanatracker.io"
+  # Persistence
+  CLAWDROUTER_WALLET_PATH = "/data/wallet.json"
+  CLAWDROUTER_BIRTH_VAULT_DIR = "/data/birth"
+  CLAWDROUTER_ZK_STORAGE_DIR = "/data/zk"
+  # $CLAWD gate
+  CLAWD_MINT = "8cHzQHUS2s2h8TzCmfqPKYiM4dSt4roa3n7MyRLApump"
+  CLAWD_MIN_BALANCE = "1"
+  # In production, do NOT auto-birth — the user must POST /v1/gate/connect
+  # with a $CLAWD-holding wallet first.
+  CLAWDROUTER_BIRTH_AUTO_TRIGGER = "false"
+  # Disable ZK primitives on Fly (they need an external RPC + ZK Compression
+  # RPC key; enable by setting HELIUS_RPC_URL and a ZK_API_KEY when ready).
+  CLAWDROUTER_ZK_ENABLED = "false"
+  # Clawd Inference Mesh — Ollama-compatible backend on fly.dev
+  OLLAMA_BASE_URL = "https://clawd-inference-mesh.fly.dev"
+  OLLAMA_ENABLED = "true"
+  # RedPill confidential + TEE model slots. REDPILL_API_KEY remains a Fly secret.
+  REDPILL_MODEL = "deepseek/deepseek-v4-pro"
+  REDPILL_TEE_MODEL = "z-ai/glm-5.2"
+  REDPILL_TEE_MODEL_UNCENSORED = "phala/qwen3.6-35b-a3b-uncensored"
+  REDPILL_TEE_MODEL_VISION = "phala/qwen3-vl-30b-a3b-instruct"
+  REDPILL_GLM_MODEL2 = "z-ai/glm-5.2"
+  REDPILL_MODEL1 = "deepseek/deepseek-v4-pro"
+  REDPILLMODEL1 = "deepseek/deepseek-v4-pro"
+  REDPILL_MODEL2 = "z-ai/glm-5.2"
+  REDPILL_MODEL3 = "phala/qwen3.6-35b-a3b-uncensored"
+  REDPILL_MODEL4 = "qwen/qwen3.5-27b"
+  REDPILL_MODEL5 = "deepseek/deepseek-v4-pro"
+  REDPILL_MODEL6 = "deepseek/deepseek-v4-flash"
+  REDPILL_MODEL7 = "google/gemma-4-31b-it"
+  REDPILL_MODEL8 = "phala/gemma-4-26b-a4b-uncensored"
+  REDPILL_MODEL9 = "moonshotai/kimi-k2.6"
+  REDPILL_MODEL10 = "minimax/minimax-m2.5"
+
+# Persistent volume for stateful files (wallet, ZK, birth receipts)
+[[mounts]]
+  source = "clawdrouter_zk_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8402
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "connections"
+    hard_limit = 200
+    soft_limit = 100
+
+  [[http_service.checks]]
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "20s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 512
+
+# ── Optional: single VM, no autoscale ──────────────────────────────
+# [deploy]
+#   strategy = "bluegreen"

@@ -1,4 +1,4 @@
-# Open Clawd — Monorepo Agent Harness
+s
 
 > Layer A harness for the Open Clawd monorepo. Skills in each workspace
 > (`clawd-code/clawd-plugin/skills/`, `clawd-grok/`, `v2/`) provide the
