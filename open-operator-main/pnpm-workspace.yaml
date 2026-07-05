@@ -1,6 +1,0 @@
-onlyBuiltDependencies:
-  - bufferutil
-  - core-js
-  - protobufjs
-  - sharp
-  - utf-8-validate
