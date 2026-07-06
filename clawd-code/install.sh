@@ -1,11 +1,13 @@
 #!/usr/bin/env sh
 set -eu
 
+OWNER="Solizardking"
+REPO_NAME="open-clawd-code-main"
 PACKAGE_NAME="${CLAWD_CODE_PACKAGE:-@solana-clawd/clawd-code}"
-REPO_URL="${CLAWD_CODE_REPO:-https://open-clawd.local/solana-clawd.git}"
-RELEASES_BASE="${CLAWD_CODE_RELEASES_BASE:-https://open-clawd.local/releases}"
-RAW_BASE="${CLAWD_CODE_RAW_BASE:-https://open-clawd.local/raw}"
-REF="${CLAWD_CODE_REF:-main}"
+REPO_URL="${CLAWD_CODE_REPO:-https://github.com/${OWNER}/${REPO_NAME}.git}"
+RELEASES_BASE="${CLAWD_CODE_RELEASES_BASE:-https://github.com/${OWNER}/${REPO_NAME}/releases}"
+RAW_BASE="${CLAWD_CODE_RAW_BASE:-https://raw.githubusercontent.com/${OWNER}/${REPO_NAME}/newnew}"
+REF="${CLAWD_CODE_REF:-newnew}"
 INSTALL_DIR="${CLAWD_CODE_INSTALL_DIR:-$HOME/.clawd-code/src}"
 CONFIG_DIR="$HOME/.clawd-code"
 
