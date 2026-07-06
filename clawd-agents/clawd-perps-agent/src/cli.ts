@@ -8,6 +8,7 @@ import { ClawdPerpsRuntime } from "./marketMaker.js";
 import { handleTelegramPerpsCommand } from "./telegram.js";
 import { ImperialClient } from "./imperialAgent.js";
 import { resolveClawdRepoRoot } from "./paths.js";
+import { redactSensitiveText } from "./redaction.js";
 
 loadClawdPerpsEnv(import.meta.url);
 
@@ -115,8 +116,23 @@ function parseSymbols(value: string | boolean | undefined): string[] | undefined
   return symbols.length ? symbols : undefined;
 }
 
+function redactJsonValue(value: unknown): unknown {
+  if (typeof value === "string") {
+    return redactSensitiveText(value);
+  }
+  if (Array.isArray(value)) {
+    return value.map(redactJsonValue);
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([key, child]) => [key, redactJsonValue(child)]),
+    );
+  }
+  return value;
+}
+
 function printJson(data: unknown): void {
-  console.log(JSON.stringify(data, null, 2));
+  console.log(JSON.stringify(redactJsonValue(data), null, 2));
 }
 
 function printHelp(): void {
