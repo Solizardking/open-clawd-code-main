@@ -1,0 +1,12 @@
+[submodule ".esp/esp-idf"]
+	path = .esp/esp-idf
+	url = https://github.com/espressif/esp-idf.git
+[submodule "clawd-grok"]
+	path = clawd-grok
+	url = https://github.com/Solizardking/clawd-grok.git
+[submodule "core-ai"]
+	path = core-ai
+	url = https://github.com/Solizardking/core-ai.git
+[submodule "open-computer-use"]
+	path = open-computer-use
+	url = https://github.com/e2b-dev/open-computer-use.git
